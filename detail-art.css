@@ -1,0 +1,21 @@
+/* 物证用相同尺度的画框排版。宽屏多留现场两侧，手迹和正文始终等比。 */
+.da-frame{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;container-type:size;background:#674832 var(--paper);background-blend-mode:multiply}
+.da-frame .da-tea{transform-box:view-box;transform:translateX(0)}
+@container (min-aspect-ratio:11/10){.da-frame .da-tea{transform:translateX(10%)}}
+@container (min-aspect-ratio:13/10){.da-frame .da-tea{transform:translateX(20%)}}
+@container (min-aspect-ratio:3/2){.da-frame .da-tea{transform:translateX(40%)}}
+.da-frame>svg.da-art{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:#302015;font-family:var(--font);text-align:left;letter-spacing:0}
+.da-frame .da-backdrop{filter:brightness(.82) saturate(.83)}
+.da-frame .da-surface{filter:drop-shadow(1px 3px 3px #30170687)}
+.da-frame .da-brush{font-family:var(--title);fill:#261b13}
+.da-frame .da-red{font-family:var(--title);fill:#9e2a1c}
+.da-frame .da-pen{font-family:var(--title);fill:#51483c}
+.da-frame .da-fold{fill:#80542f;opacity:.14}
+.da-frame .da-border{fill:none;stroke:#573416;stroke-opacity:.6;stroke-width:1}
+.da-frame .da-rule{stroke:#775236;stroke-opacity:.47;stroke-width:1;fill:none}
+.da-frame .da-ink{stroke:#51483c;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.da-frame .da-pencil{stroke:#a02c1e;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.da-frame .da-inspect{stroke:#b32918;stroke-width:3.1;stroke-linecap:round;fill:none;stroke-dasharray:1;filter:drop-shadow(0 0 1px #fff2c3);animation:da-mark .65s .15s ease-out backwards}
+.da-frame:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 2.4em #33190781;pointer-events:none}
+@keyframes da-mark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.da-frame .da-inspect{animation:none}}

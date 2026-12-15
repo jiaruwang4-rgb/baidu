@@ -1,0 +1,94 @@
+/* 走访时把整张街景留给玩家，牌子和牌下的实物共用点击区。 */
+#game.exploring .world{inset:0;height:100%;overflow-y:clip}
+#game.exploring .view{overflow:clip}
+.exploring .spot:not(.visited):is(:hover,:focus-visible){background:#8f2c1c;color:#fff2d4;outline-color:#f1ca91}
+.exploring .notice .spot:not(.tea-pin):before{height:52cqh;width:16cqw}
+.exploring .notice .spot.tea-pin:before{width:14cqw;height:26cqh}
+.exploring .shop .spot:not(:last-child):before{height:54cqh;width:13cqw}
+.exploring .street .spot:last-child:before{height:45cqh}
+.exploring .shop .spot:last-child:before{height:28cqh;width:14cqw}
+.exploring .street .spot:nth-child(2):before{width:10cqw;height:28cqh}
+.exploring .spot.visited{color:#f2e5c9}
+.field-status{
+ position:absolute;z-index:2;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;
+ padding:3em var(--edge) max(3dvh,env(safe-area-inset-bottom));pointer-events:none;
+ background:linear-gradient(transparent,#1a100bc2);color:#fceac6;
+}
+.field-status>span{display:flex;gap:.8em;align-items:center;text-shadow:1px 1px 3px #170d06;font-weight:bold;letter-spacing:.09em}
+.field-status b{border-left:1px solid #f6d39998;font-weight:normal;letter-spacing:.04em;padding-left:.9em;font-size:.85em}
+.field-status button{pointer-events:auto;filter:drop-shadow(0 .12em .25em #20120899)}
+.field-status .pan-tip{position:static;background:none;padding:0;text-shadow:1px 1px 3px #281708}
+@media(max-width:720px) and (orientation:portrait){
+ #game.exploring .world{top:82px;height:calc(100% - 82px)}
+ #game.exploring .view{width:max(100%,147dvh);min-width:780px;left:0}
+ #game.exploring .spot{top:var(--py);font-size:15px;padding:.34em .7em}
+ .field-status{font-size:14px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .field-status>span{display:grid;gap:0}
+ .field-status b{border:none;padding:0}
+ .field-status button{font-size:15px;padding-inline:1em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .field-status{font-size:14px;padding-bottom:10px}
+ .exploring .spot{font-size:12px}
+}
+/* 城南示意图。沿用原画小像、墨线和纸底。 */
+#game.exploring-map{background:#241f1b;color:var(--ink);padding-bottom:1.4em}
+.exploring-map .a-top{color:#fbe8bd;padding-block:1em}
+.street-chart{position:relative;isolation:isolate;flex:1;overflow:hidden;min-height:290px;margin:0 2.8vw;background:#e9d8b8 var(--paper);box-shadow:0 .5em 2em #100a06}
+.street-chart:before{content:"";position:absolute;z-index:-1;inset:.6em;border:4px double #755735a3;box-shadow:0 0 0 2em #f3e3c9b8,inset 0 0 5em #80501536}
+.street-grid{position:absolute;inset:0;width:100%;height:100%;opacity:.46;z-index:-2;mix-blend-mode:multiply}
+.route-heading{position:absolute;top:6%;left:4%;padding:.4em 1em .5em;border-left:4px solid var(--red);background:#f6ead2eb;box-shadow:0 2px 7px #46281329}
+.route-heading h1{font:normal 2em/1.3 var(--title);letter-spacing:.1em}
+.route-heading span{letter-spacing:.13em;color:#803522;font-weight:bold;font-size:.88em}
+.route-pin{
+ --size:min(23vw,36dvh);position:absolute;translate:-50% -50%;display:grid;justify-items:center;
+ color:#ffedc5;filter:drop-shadow(0 .35em .4em #27100252);width:var(--size);isolation:isolate;
+}
+.route-pin .a-pic{width:100%;aspect-ratio:1.48;border:.3em solid #fcf1d6;outline:1px solid #6a5034;box-shadow:0 0 0 .25em #f6e7c9}
+.route-pin .a-pic:after{content:"";position:absolute;inset:.18em;border:1px solid #ffe9bc9c}
+.route-pin .pin-name{position:relative;padding:.38em 1.4em;min-width:78%;margin-top:-1.15em;white-space:nowrap;letter-spacing:.12em;font-size:1.08em;background:#422d20;outline:1px solid #cfaa72;outline-offset:-4px;border:1px solid #321c10}
+.route-pin small{display:block;font-size:.76em;color:#efdaba;letter-spacing:.04em}
+.route-pin:after{content:"";width:.63em;height:.63em;transform:rotate(45deg);margin-top:.48em;background:#9c2818;box-shadow:0 0 0 2px #ffeecc,0 0 0 3px #6c3525}
+.route-pin:is(:hover,:focus-visible):not(:disabled){transform:translateY(-.36em);filter:drop-shadow(0 .6em .5em #3d1d0c66)}
+.route-pin:is(:hover,:focus-visible) .pin-name{background:#922c1e}
+.route-pin:disabled .a-pic,.route-pin:disabled .pin-name{filter:sepia(.9);opacity:.72}
+.route-pin:disabled:after{visibility:hidden}
+.route-pin em{position:absolute;top:25%;transform:rotate(-13deg);font:1.5em var(--title);color:#922a15;background:#f4e3c9ef;border:4px double;padding:.1em .4em}
+.place-0{top:58%;left:19%}.place-1{top:37%;left:50%}.place-2{top:59%;left:81%}
+.route-imprint,.route-back,.route-compass{position:absolute;letter-spacing:.14em}
+.route-imprint{right:4%;bottom:5%;font-size:.85em;color:#68472d}
+.route-back{left:4%;bottom:4%;padding:.25em .65em;background:#f9edda;border:1px solid var(--rule)}
+.route-compass{top:6%;right:5%;text-align:center;color:#653d25}
+.route-compass span{display:block;font:2.4em/.95 Georgia}
+@media(max-aspect-ratio:9/10){
+ #game.exploring-map{padding-bottom:.8em}
+ .street-chart{min-height:474px}
+ .route-heading{top:4%;left:7%;font-size:min(.82em,1.8dvh)}
+ .route-compass{right:8%;top:4%}
+ .route-pin{--size:min(43vw,23dvh);font-size:clamp(13px,3.5vw,18px)}
+ .route-pin .pin-name{min-width:86%;padding:.42em .75em}
+ .place-0{top:30%;left:31%}.place-1{top:53%;left:69%}.place-2{top:77%;left:31%}
+ .route-imprint{right:7%;bottom:4%;font-size:.7em}
+ .route-back{left:7%;bottom:3%;font-size:.8em}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #game.exploring-map{padding-bottom:.6em}
+ .exploring-map .a-top{padding-block:.4em}
+ .street-chart{min-height:255px}
+ .route-heading,.route-pin,.route-compass,.route-back,.route-imprint{font-size:.75em}
+ .route-heading{top:5%}
+ .route-heading h1{font-size:1.55em}
+ .route-pin{--size:min(23vw,32dvh)}
+ .route-pin .pin-name{padding:.38em .72em}
+ .place-0{top:60%}
+}
+.music-sheet{margin-top:1em}
+.music-sheet label,.music-sheet li{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.music-sheet input{display:block;width:100%;height:2em;cursor:pointer;accent-color:#962719}
+.music-sheet ul{list-style:none;margin:1.2em 0;padding:0;border-top:1px solid var(--rule)}
+.music-sheet li{padding:.5em 0;border-bottom:1px solid var(--rule);font-size:.92em}
+.music-sheet li span{white-space:nowrap}
+.music-sheet li a{font-family:Georgia,serif;text-align:right}
+.music-sheet a{color:inherit;text-underline-offset:.2em;text-decoration-color:#70401666}
+.music-sheet .playing,.music-sheet a:hover,.music-sheet output{color:var(--red)}
+.music-sheet small{color:#604732;display:block;line-height:1.6}

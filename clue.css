@@ -1,0 +1,166 @@
+/* 现场对白中的人物近景。 */
+.walk-portrait{position:absolute;inset:0;z-index:2;background:#180f075e;pointer-events:none;display:flex;align-items:center;justify-content:center;padding-bottom:20dvh}
+.walk-portrait .clue-photo{
+  position:relative;overflow:hidden;container-type:size;background:#72553d;
+  width:min(54dvh,46vw);aspect-ratio:1;transform:rotate(-1.5deg);
+  border:1px solid #654329;box-shadow:0 0 0 .2em #efdbb9,0 0 0 .25em #976d45,0 .38em .85em #39231066;
+}
+.note-closeup{font:1.07em var(--title);color:var(--soft);padding:.5em 0;gap:.28em}
+.note-closeup:hover{color:var(--red)}
+
+@media(prefers-reduced-motion:no-preference){
+  .walk-portrait.arriving{animation:clue-appear .32s ease-out both}
+}
+@keyframes clue-appear{from{opacity:.2;transform:scale(.91)}to{opacity:1;transform:none}}
+
+/* 查看物证或口述时保留街景，暂时收起热点和旧对白。 */
+#game:has(+ .clue-dialog[open])>:is(header,.field-bar),
+#game:has(+ .clue-dialog[open]) .world .spot{visibility:hidden;opacity:0}
+dialog.clue-still{
+  position:fixed;inset:0;margin:auto;width:100vw;height:100dvh;
+  max-width:none;max-height:none;overflow:hidden;box-shadow:none;
+}
+.clue-still::backdrop{background:#180f075e;backdrop-filter:none}
+#game:not(.outside)+.clue-still::backdrop{background:#1b0f08ad;backdrop-filter:blur(4px)}
+.clue-still .clue-scene{
+  /* field-bar 的 flex-end 在网格中会把整列推到右边。物证和对白共用全宽列。 */
+  position:absolute;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  justify-content:stretch;justify-items:center;align-items:stretch;
+  padding:0;outline:0;gap:1.5em;
+}
+.clue-still .clue-voice{width:100%;min-width:0}
+.clue-top{
+  position:absolute;z-index:2;top:3.5%;left:var(--edge);right:var(--edge);
+  display:flex;justify-content:space-between;align-items:flex-start;
+}
+.clue-top .scene-head{font-size:clamp(12px,1.08vw,22px);padding-block:.52em}
+.clue-nav{display:flex;align-items:center;gap:1.15em;pointer-events:auto}
+.clue-nav .back{color:#fff7e5;text-shadow:1px 1px 3px #291707,0 0 6px #21140d;padding:.48em .15em}
+.clue-nav .back:hover{color:#ffdf98}
+.clue-still [data-thinking="0"] [data-do="clue-reread"],
+.clue-still [data-thinking="1"] .clue-nav [data-do="clue-base"]{display:none}
+.clue-focus{width:100%;container-type:size;display:grid;place-items:center;min-height:0;padding-top:2dvh}
+.clue-still .clue-photo{
+  position:relative;overflow:hidden;width:min(54dvh,88cqh,69cqw);aspect-ratio:1;
+  transform:rotate(-1.5deg);border:1px solid #654329;
+  box-shadow:0 0 0 .2em #efdbb9,0 0 0 .25em #976d45,0 .38em .85em #39231066
+}
+.clue-letter{display:block;width:100%;height:100%;object-fit:cover}
+.clue-voice .clue-words{margin:0;max-width:none;outline:none;scrollbar-width:thin}
+.clue-voice .generated{display:inline-block;margin-left:.55em}
+.clue-voice .clue-controls .back{color:#6d2b1a}
+.clue-voice .clue-controls .back:hover{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+  .clue-still .clue-photo{animation:clue-appear .26s ease-out backwards}
+}
+
+
+.field-speech .ask.field-follow{min-height:2.6em;padding-inline:1.35em;font-size:1.45em}
+@media(max-width:950px),(max-height:620px){.field-speech .ask.field-follow{font-size:1.16em;padding-inline:.8em;min-height:44px}}
+@media(max-aspect-ratio:6/5){
+  .clue-focus{padding-top:clamp(74px,11dvh,120px)}
+  .clue-still .clue-photo{width:min(39dvh,91cqh,72cqw)}
+  .walk-portrait{padding-bottom:28dvh}
+  .walk-portrait .clue-photo{width:min(39dvh,68vw)}
+  .clue-voice .speech-actions{gap:.5em}
+  .clue-voice .speech-actions button{min-height:44px}
+}
+@media(max-width:370px){
+  .clue-nav{gap:.55em}
+  .clue-top .scene-head{font-size:10px}
+  .clue-nav .back{font-size:14px}
+  .clue-voice .speech-actions button{font-size:15px;padding-inline:.52em}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .walk-portrait .clue-photo{width:45dvh}
+  .walk-portrait{padding-bottom:32dvh}
+  .clue-top .scene-head{font-size:10px}
+  .clue-top,.clue-nav{font-size:14px}
+  .clue-still .clue-scene{gap:1.3em}
+  .clue-still .clue-photo{width:min(49dvh,83cqh,45cqw)}
+  .clue-voice .clue-controls{gap:.22em}
+  .clue-voice .clue-controls button{min-height:39px;padding-inline:.45em}
+}
+
+/* 口述和观察共用一张采访手记。只让长文字滚动，标题和操作始终可见。 */
+dialog.witness-dialog{
+  font-size:clamp(16px,1.22vw,18px);
+  width:min(92vw,54em,170dvh);max-height:94dvh;animation:none
+}
+.witness-dialog::backdrop{background:#1c110abb;backdrop-filter:blur(4px)}
+.witness-dialog .dialog-sheet{
+  display:grid;grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+  gap:.7em 1.85em;height:min(24.7em,90dvh);padding:1.5em 1.9em 1.5em 1.5em
+}
+.witness-dialog .clue-photo{
+  position:relative;grid-area:1/1/-1/2;isolation:isolate;overflow:hidden;container-type:size;
+  background:#705338;box-shadow:0 0 0 1px #5e391f,0 0 0 .22em #f6e5c6,0 0 0 calc(.22em + 1px) #96714e,0 .3em .65em #39231045
+}
+.witness-dialog .dialog-head{grid-area:1/2;margin:0;padding:0 0 .5em}
+.witness-dialog .dialog-head h2{display:flex;align-items:center;font-size:1.92em;letter-spacing:.075em;outline:none}
+.witness-dialog .seal{font-size:.43em}
+.witness-dialog .icon{margin-right:-.42em;min-width:38px;min-height:38px}
+.clue-prose{
+  display:flex;flex-direction:column;gap:.84em;min-height:0;overflow:auto;
+  padding-right:.28em;scrollbar-width:thin;scrollbar-color:#9068438c transparent;
+  overscroll-behavior:contain;overflow-wrap:anywhere;text-wrap:pretty
+}
+.clue-prose:focus-visible,.clue-prose summary:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.clue-prose>p{margin:auto 0 0;font-size:1.1em;line-height:1.68;letter-spacing:.025em;text-wrap:balance}
+.clue-prose .expression{font-size:.88em}
+.clue-prose details{margin-bottom:auto;line-height:1.65;font-size:.95em}
+.clue-prose details summary{
+  display:flex;align-items:center;gap:.45em;font:1.06em/1.55 var(--title);letter-spacing:.055em
+}
+.clue-prose summary::-webkit-details-marker{display:none}
+.clue-prose summary:after{content:"";flex:1;border-top:1px solid var(--rule);margin-left:.18em}
+.clue-prose summary svg{width:.88em;height:.88em}
+.clue-prose details[open] summary svg{transform:rotate(90deg)}
+.clue-prose details p{margin:.2em 0 0;color:#604329;letter-spacing:.015em}
+.witness-dialog .clue-controls{display:flex;gap:.65em;align-items:center;justify-content:space-between}
+.witness-dialog .clue-controls button{min-height:44px;font:1.08em/1.36 var(--title);letter-spacing:.04em;padding:.48em .12em}
+.witness-dialog .clue-controls .clue-ask{flex:1;max-width:53%;flex-direction:column;gap:.04em;font-size:1.48em;padding:.42em .5em}
+.clue-ask span{display:flex;align-items:center;gap:.32em}
+.clue-ask small{font:normal max(13px,.57em)/1.3 var(--font);letter-spacing:.04em;color:inherit}
+.witness-dialog .clue-controls .clue-book{margin-left:auto;border:1px solid var(--rule);padding:.6em .66em;font:700 1em/1.36 var(--font)}
+.witness-dialog .clue-book:hover{border-color:currentColor}
+@media(max-width:880px),(max-height:470px){
+  dialog.witness-dialog{font-size:clamp(14px,min(2.15vw,4dvh),16px);width:min(94vw,50em,200dvh)}
+  .witness-dialog .dialog-sheet{gap:.5em 1.35em;height:min(22.6em,90dvh);padding:1.22em 1.45em 1.22em 1.22em;grid-template-columns:39% minmax(0,1fr)}
+  .witness-dialog .dialog-head{padding-bottom:.34em}
+  .witness-dialog .dialog-head h2{font-size:1.78em}
+  .clue-prose{gap:.56em}
+  .clue-prose>p{font-size:1.06em;line-height:1.56}
+  .witness-dialog .clue-controls .clue-ask{padding:.44em .5em;font-size:1.42em}
+}
+@media(max-width:740px) and (min-height:520px),(max-width:460px){
+  dialog.witness-dialog{width:min(92vw,26em);font-size:16px}
+  .witness-dialog .dialog-sheet{
+    height:min(92dvh,39em);padding:1.15em 1.36em 1.28em;
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto min(28dvh,15.5em) minmax(0,1fr) auto;
+    gap:.8em
+  }
+  .witness-dialog .clue-photo{grid-area:2/1}
+  .witness-dialog .clue-photo>.cast-image{top:0;translate:-50% 0}
+  .witness-dialog .dialog-head{grid-area:1/1;border:0;padding:0}
+  .witness-dialog .dialog-head h2{font-size:1.72em}
+  .clue-prose{padding:0}
+  .witness-dialog .clue-controls .clue-ask{min-width:44%;padding-inline:.35em}
+  .witness-dialog .clue-controls .clue-book{padding-inline:.43em;font-size:.94em}
+}
+@media(max-width:370px),(max-height:540px){
+  .witness-dialog .dialog-sheet{row-gap:.5em;padding:1em 1.24em 1.1em}
+  .witness-dialog .clue-controls button{font-size:1em}
+  .witness-dialog .clue-controls .clue-ask{font-size:1.28em;padding-inline:.34em}
+  .witness-dialog .clue-controls .clue-book{padding-inline:.3em;font-size:.87em}
+  .clue-ask small{letter-spacing:0}
+}
+@media(max-width:370px) and (max-height:620px){
+  dialog.witness-dialog{font-size:15px}
+  .witness-dialog .clue-controls .clue-book{font-size:14px}
+}
+@media(max-height:380px) and (min-width:461px){
+  .witness-dialog .dialog-sheet{height:93dvh;grid-template-columns:minmax(0,1fr) minmax(18em,58%);padding-block:.85em;column-gap:1em}
+  .clue-prose>p,.clue-prose details{line-height:1.46}
+  .clue-prose{gap:.38em}
+}

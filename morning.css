@@ -1,0 +1,136 @@
+/* 次晨。与付印前夕共用报桌、信纸和桌上的物件，晨光从窗边斜落。 */
+#game.step-8{
+  height:100dvh;min-height:360px;padding:max(15.8dvh,85px) 0 3.8dvh;
+  background-size:cover
+}
+#game.step-8:before{
+  background:linear-gradient(132deg,transparent 14%,#ffdd9838 26%,#ffdf9e0a 27% 29%,#ffdb9140 30%,transparent 51%),
+    radial-gradient(ellipse at 34% 38%,#ecaf5419 10%,transparent 54%,#180b056b)
+}
+.tomorrow{
+  position:relative;z-index:2;margin:auto;width:min(89vw,159dvh);height:100%;
+  display:grid;grid-template-columns:42% 53%;grid-template-rows:1fr auto;gap:3dvh 5%;
+  align-items:center;color:#fff1d3;font-size:min(1.52vw,2.71dvh)
+}
+.morning-options{
+  display:grid;grid-auto-rows:minmax(0,1fr);align-self:center;
+  height:min(100%,25em);min-height:0;gap:.75em
+}
+.morning-offer{
+  display:grid;grid-template-columns:47% 53%;align-items:center;
+  text-align:left;min-height:0;isolation:isolate;outline-color:#f5d09d
+}
+.morning-offer:before{
+  content:"";position:absolute;inset:-7% 0 -7% -8%;z-index:-1;
+  background:radial-gradient(ellipse closest-side at 33% 50%,#ffda8b85,transparent);
+  opacity:0;transition:opacity .22s
+}
+.morning-prop{position:relative;display:grid;place-items:center;height:100%;container-type:size;transition:transform .24s ease}
+.morning-prop .mail-object{width:min(103cqw,109cqh);max-width:none;height:auto}
+.prop-letter .mail-object{width:min(101cqw,110cqh);transform:rotate(-4deg)}
+.prop-photo .mail-object{transform:rotate(4deg) translate(-5%,-3%)}
+.morning-photo{
+  position:absolute;width:min(84cqw,96cqh);padding:3cqw 3cqw 4.5cqw;transform:rotate(7deg) translate(6%,2%);
+  background:#efe1c3 var(--paper);box-shadow:.08em .18em .38em #1e100bb0,inset 0 0 .45em #93693754
+}
+.morning-photo .ledger-image{aspect-ratio:1.48;filter:sepia(.4) saturate(.8);mix-blend-mode:multiply}
+.morning-label{display:grid;justify-items:start;gap:.64em;padding-left:13%}
+.morning-label .mail-tag{
+  display:flex;align-items:center;gap:.35em;margin:0 0 0 -.36em;
+  font-size:1.46em;padding:.3em .64em .36em .86em;letter-spacing:.06em
+}
+.morning-label .mail-tag svg{width:.85em;height:.85em;color:#efcc92}
+.morning-route{
+  display:flex;gap:.32em;align-items:center;white-space:nowrap;
+  font-size:1em;color:#f5ddb7;text-shadow:0 2px 4px #1b0c03,0 0 5px #1b0c03
+}
+.morning-route b{font:1.17em var(--title);color:#fff2d5}
+.morning-route svg{width:1.07em;color:#edc07b}
+.morning-offer:is(:hover:enabled,:focus-visible,[aria-pressed=true]):before{opacity:1}
+.morning-offer:is(:hover:enabled,:focus-visible,[aria-pressed=true]) .mail-tag:before{background:#9f2f1d url("assets/red.png") center/100% 245%}
+.morning-offer:is(:hover:enabled,:focus-visible) .morning-prop{transform:translateY(-4%) rotate(-3deg)}
+.morning-offer:disabled[aria-pressed=false]{opacity:.57;filter:saturate(.5)}
+.morning-offer:only-child{grid-template-columns:100%;grid-template-rows:70% auto;align-content:center}
+.morning-offer:only-child .morning-label{padding:0;justify-items:center;font-size:1.1em}
+.morning-offer:only-child:before{background:radial-gradient(ellipse closest-side at 50% 37%,#ffda8b85,transparent);left:0}
+
+/* 便笺的字距、行距随纸面变化，字落在原来学生留言的格线上。 */
+.morning-stack{
+  width:97%;position:relative;container-type:inline-size;isolation:isolate;
+  filter:drop-shadow(.28em .54em .55em #160a049e)
+}
+.morning-stack:before,.morning-stack:after{
+  position:absolute;content:"";z-index:-1;inset:1.6% .5% -1% 1.2%;transform:rotate(-3.4deg);
+  background:#d8b67f var(--paper);background-blend-mode:multiply;
+  outline:1px solid #6948287d;outline-offset:-.52em;box-shadow:0 .13em .23em #28130185
+}
+.morning-stack:after{transform:rotate(-1.4deg);background-color:#e7d6b6}
+.morning-note{
+  position:relative;width:100%;transform:rotate(1.65deg);padding:1.87em 1.65em 1em 2.24em;
+  font-size:clamp(3.78cqw,3.04dvh,4.28cqw);min-height:18em;box-shadow:inset 0 0 2em #c4946745;
+  isolation:isolate;display:flex;flex-direction:column
+}
+.morning-note:before{
+  content:"";position:absolute;left:0;bottom:0;width:58%;height:7.65em;z-index:-1;opacity:.72;
+  background:url("assets/ledger-12-0.jpg") center 62%/cover;mix-blend-mode:multiply;
+  mask-image:radial-gradient(ellipse 78% 82% at 25% 86%,#000 25%,transparent 94%)
+}
+.morning-stack>.mail-clip{left:1.28em;top:-.66em;rotate:30deg;font-size:3.92cqw}
+.morning-note .morning-stamp{
+  position:absolute;right:1.6em;top:.95em;text-align:center;
+  transform:rotate(9deg);font:.81em/1.25 var(--title);letter-spacing:.1em;
+  border:3px double currentColor;color:#a13e2c;mix-blend-mode:multiply;padding:.2em .36em
+}
+.morning-stamp span{display:block;border-top:1px solid;margin-top:.08em}
+.morning-note h2{font-size:1.24em;line-height:1.508em;letter-spacing:.065em}
+.morning-note em{color:#922a1c;text-decoration:underline .065em;text-underline-offset:.17em;white-space:nowrap}
+.morning-by{margin:auto .45em .28em 0;padding-top:1.46em;text-align:right;letter-spacing:.06em;line-height:1.55}
+.morning-by small{display:block;color:inherit;font:.78em/1.5 var(--font);letter-spacing:.15em}
+.tomorrow .mail-controls .back:last-child{justify-self:end}
+
+@media(prefers-reduced-motion:no-preference){
+  .tomorrow:not(.picked) .morning-offer{animation:mail-open .42s ease-out backwards}
+  .tomorrow:not(.picked) .morning-offer:nth-child(2){animation-delay:.1s}
+  .tomorrow:not(.picked) .morning-offer:nth-child(3){animation-delay:.2s}
+  .morning-stack{animation:morning-lay .47s cubic-bezier(.2,.75,.3,1)}
+  @keyframes morning-lay{from{opacity:0;transform:translate(2%,5%) rotate(-3deg)}}
+}
+@media(prefers-reduced-motion:reduce){
+  .tomorrow *,.tomorrow *:before{transition:none!important}
+}
+@media(max-height:565px) and (min-aspect-ratio:4/3){
+  #game.step-8{padding:19dvh 0 2dvh}
+  .step-8 header{top:2.3dvh}
+  .step-8 .scene-head{font-size:2.48dvh;padding:.28em 1.55em .58em 1.15em}
+  .step-8 .date{font-size:.9em}
+  .step-8 nav{font-size:3.15dvh}
+  .tomorrow{width:min(94vw,170dvh);height:79dvh;font-size:min(1.59vw,2.92dvh);row-gap:2dvh}
+  .tomorrow .mail-controls{grid-template-columns:1fr auto 1fr}
+  .tomorrow .mail-controls span{grid-area:1/2;font-size:1em}
+}
+@media(max-aspect-ratio:1/1),(max-width:740px) and (max-aspect-ratio:4/3){
+  #game.step-8{height:auto;padding:104px 0 20px}
+  .step-8 header{top:20px}
+  .tomorrow{
+    width:min(92vw,max(328px,45dvh),570px);min-height:calc(100dvh - 124px);height:auto;grid-template-columns:100%;
+    grid-template-rows:auto auto auto;align-content:space-evenly;gap:1.6em;font-size:min(4vw,max(14px,1.95dvh),23px)
+  }
+  .morning-stack{width:96%;margin:auto;grid-row:1}
+  .morning-note{font-size:5cqw;min-height:21.2em;padding:1.87em 1.16em .9em 2em}
+  .morning-note .morning-stamp{font-size:.77em;right:1.4em}
+  .morning-stack>.mail-clip{top:-.48em;font-size:4.65cqw}
+  .morning-by{margin-right:.28em}
+  .morning-options{height:auto;grid-auto-rows:6.65em;gap:.5em}
+  .morning-offer,.morning-offer:only-child{grid-template-columns:43% 57%;grid-template-rows:100%}
+  .morning-label,.morning-offer:only-child .morning-label{gap:.33em;padding-left:4%;justify-items:start;font-size:1em}
+  .morning-label .mail-tag{font-size:1.28em}
+  .tomorrow .mail-controls{grid-template-columns:auto 1fr;gap:.7em}
+  .tomorrow .mail-controls span{grid-row:1;grid-column:1/-1}
+  .tomorrow .mail-controls .ink{font-size:1.15em;padding:.58em .93em}
+}
+@media(max-width:380px){
+  .step-8 .scene-head{font-size:10px}
+  .step-8 .date{font-size:9px}
+  .step-8 nav{gap:3px}
+  .step-8 .book-btn{font-size:13px}
+}

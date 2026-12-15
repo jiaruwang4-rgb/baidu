@@ -1,0 +1,169 @@
+/* 线索本，图版和原始记录共用同一页。 */
+dialog.field-ledger {
+  --reading:"Songti SC","STZhongsong","Noto Serif CJK SC","SimSun",serif;
+  font-size:clamp(16px,min(1.38vw,2.18dvh),24px);
+  width:min(92vw,130dvh,64em);
+  max-height:94dvh;
+  overflow:hidden;
+}
+.field-ledger::backdrop{background:#20130ad1;backdrop-filter:none}
+.field-ledger .dialog-sheet {
+  padding:1.35em 1.95em 1.55em;
+  display:flex;flex-direction:column;
+  height:min(88dvh,42em);
+}
+.field-ledger .dialog-head{gap:.9em;margin-bottom:1em;padding-bottom:.7em}
+.field-ledger .dialog-head h2{white-space:nowrap;letter-spacing:.05em;margin-right:auto;font-size:1.92em}
+.field-ledger .dialog-head h2 small{font:normal .46em/1.45 var(--font);border-left:1px solid var(--rule);padding-left:1em;margin-left:.45em;letter-spacing:.08em}
+.ledger-links{display:flex;gap:1.1em;color:var(--red)}
+.ledger-links button{font-weight:bold;display:flex;align-items:center;gap:.4em;min-height:2.3em}
+.ledger-spread{display:grid;grid-template-columns:34% minmax(0,1fr);gap:4.1%;flex:1;min-height:0}
+.ledger-nav{position:relative;display:flex;flex-direction:column;min-height:0;padding-right:9%;border-right:1px solid var(--rule)}
+.ledger-nav:after{content:"";position:absolute;inset:0 -.85em 0 auto;width:1.7em;pointer-events:none;background:linear-gradient(90deg,transparent,#51290718 43%,#57301326 50%,transparent)}
+.ledger-pager{display:flex;align-items:center;color:var(--soft);padding-bottom:.45em;gap:.42em}
+.ledger-pager h3{font-size:1.42em;color:var(--ink);letter-spacing:.08em;margin-right:auto}
+.ledger-pager button:hover,.ledger-links button:hover{color:var(--red);background:#a2764921}
+.ledger-list,.ledger-transcript{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#946e49a8 transparent}
+.ledger-list{min-height:0;padding-right:.25em}
+.ledger-list .note-item{
+  font-size:1em;display:flex;align-items:center;justify-content:flex-start;flex-direction:row;
+  width:100%;gap:.85em;padding:.63em .58em;min-height:4.6em;
+  border:0;border-bottom:1px solid #996a3e44;color:var(--ink);font-weight:normal;
+}
+.ledger-image{display:block;position:relative;overflow:hidden}
+.ledger-image>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ledger-quad>img{
+  width:202%;height:202%;max-width:none;
+  left:calc(-.5% - 101% * var(--col));top:calc(-.5% - 101% * var(--row));
+  object-position:calc(25% + 50% * var(--col)) calc(25% + 50% * var(--row));
+}
+.ledger-list .note-item .ledger-image{display:block;width:5.1em;aspect-ratio:1.5;flex:none;box-shadow:0 0 0 1px #774e3066,0 2px 3px #2a130829}
+.ledger-list .note-item span:last-of-type{display:block;font:bold 1.06em/1.35 var(--reading);color:inherit;white-space:nowrap}
+.ledger-list .note-item small{display:block;font:normal .8em/1.35 var(--font);margin-top:.32em;letter-spacing:.06em}
+.ledger-list .note-item svg{width:1em;margin-left:auto;opacity:0}
+.ledger-list .note-item:focus-visible{outline-offset:-2px}
+.ledger-list .note-item:hover{background:#a4753c19}
+.ledger-list .note-item.picked{border-left:0;background:#ae6e3523;box-shadow:inset .19em 0 var(--red);color:var(--red)}
+.ledger-list .note-item.picked svg{opacity:1}
+.ledger-page{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.ledger-caption{display:flex;align-items:center;gap:1em;margin-bottom:.65em}
+.ledger-topic{font-weight:bold;letter-spacing:.06em;color:var(--soft);padding-right:.82em;border-right:1px solid var(--rule);white-space:nowrap}
+.ledger-caption h3{font:1.86em/1.24 var(--title);letter-spacing:.055em}
+.ledger-caption small{color:var(--red);border:1px solid #982819ac;padding:.09em .42em;font:bold .8em/1.48 var(--font);letter-spacing:.08em}
+.ledger-page .clue-picture{
+  display:block;min-height:0;min-width:0;
+  width:100%;height:100%;padding:.27em;background:#fdf0d3;
+  border:1px solid #8a6746;box-shadow:0 3px 7px #3d240c26;
+  cursor:zoom-in;
+}
+.ledger-page .clue-picture,.ledger-zoom{container-type:size;display:grid;place-items:center}
+.ledger-print{
+  display:block;position:relative;container-type:inline-size;
+  width:min(100cqw,150cqh);height:min(66.66667cqw,100cqh)
+}
+.ledger-print .ledger-image{width:100%;height:100%}
+.ledger-print em{
+  position:absolute;left:30.8%;top:82%;transform:rotate(-12deg);
+  color:#494037;font:4.65cqw/1 var(--title);letter-spacing:.07em;mix-blend-mode:multiply;opacity:.82
+}
+.clue-picture i{position:absolute;right:.72em;bottom:.72em;display:grid;place-items:center;width:2em;aspect-ratio:1;background:#251a11ce;color:#fff5df;outline:1px solid #ffefd7a8;outline-offset:-3px}
+.clue-picture i svg{width:1em}
+.clue-picture:hover i{background:var(--red)}
+.ledger-page .clue-brief{
+  font:normal 1.23em/1.58 var(--reading);margin:.76em 0 .8em;letter-spacing:.035em;
+  color:#281b10;text-wrap:balance;
+}
+.clue-brief strong{color:var(--red);font-weight:600;white-space:nowrap}
+.ledger-tools{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding-top:.53em}
+.ledger-tools .clue-records,.ledger-tools .note-closeup{margin:0;padding:0;border:0;background:transparent}
+.ledger-tools summary,.ledger-tools .note-closeup{display:flex;gap:.4em;align-items:center;cursor:pointer;color:var(--red);font:600 1em/1.5 var(--font);min-height:2.15em;white-space:nowrap;list-style:none}
+.ledger-tools summary::-webkit-details-marker{display:none}
+.ledger-tools summary svg:last-child{width:.9em}
+.ledger-tools summary:hover,.ledger-tools .note-closeup:hover,.ledger-links button:hover{text-decoration:underline;text-underline-offset:4px}
+.clue-records[open] summary svg:last-child{transform:rotate(180deg)}
+.clue-records:not([open]) summary span+span,.clue-records[open] summary span:first-of-type{display:none}
+.ledger-page:has(.clue-records[open]) .clue-picture{visibility:hidden}
+.ledger-transcript{
+  position:absolute;grid-area:2/1/3/2;inset:0;
+  font-family:var(--reading);line-height:1.8;overflow-wrap:anywhere;
+  border-block:1px solid var(--rule);padding:.35em 1em;background:#fffbec55;
+}
+.ledger-transcript p{margin:.6em 0}
+.ledger-transcript b{margin-right:.8em;color:var(--red);font-family:var(--font)}
+.ledger-transcript .chat-log{overflow:visible;font-family:var(--font)}
+.ledger-transcript .chat-log p{margin:0;font-size:1em}
+.ledger-transcript .chat-log aside{font-size:.9em;color:var(--soft);padding:0 .7em}
+.ledger-zoom{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;background:#1f180ff7;cursor:zoom-out;z-index:3}
+.ledger-zoom{padding:1.12em}
+.ledger-zoom svg{position:absolute;top:.7em;right:.7em;background:#2a2019de;color:white;width:2.5em;height:2.5em;padding:.56em}
+dialog.ledger-blank{width:min(30em,90vw);overflow:auto}
+.ledger-blank .dialog-sheet{height:auto}
+.ledger-empty .ledger-image{width:100%;aspect-ratio:1.7}
+.ledger-empty h3{font-size:1.65em;margin:.55em 0 .3em}
+.ledger-empty p{font:1.07em/1.65 var(--reading);margin:0}
+@media(prefers-reduced-motion:no-preference){
+  .ledger-page{animation:ledger-entry .15s ease-out}
+  @keyframes ledger-entry{from{opacity:.65;transform:translateX(4px)}to{opacity:1;transform:none}}
+}
+@media(min-width:721px) and (max-height:680px),(min-width:721px) and (max-width:1010px){
+  dialog.ledger-dialog{width:min(95vw,150dvh);font-size:clamp(14px,1.65vw,16px)}
+  .ledger-dialog .dialog-sheet{padding:1.15em 1.35em;height:min(93dvh,40em)}
+  .ledger-dialog .dialog-head{padding-bottom:.5em;margin-bottom:.65em}
+  .ledger-list .note-item{gap:.6em;padding:.52em .42em;min-height:4.1em}
+  .ledger-list .note-item .ledger-image{width:4.1em}
+  .ledger-list .note-item svg{display:none}
+  .ledger-page .clue-brief{font-size:1.14em;margin:.6em 0}
+}
+@media(max-width:720px),(max-aspect-ratio:9/10){
+  dialog.ledger-dialog{width:min(94vw,65dvh);font-size:clamp(15px,3.9vw,21px)}
+  .ledger-dialog .dialog-sheet{height:auto;max-height:93dvh;padding:1.22em 1.18em 1em}
+  .field-ledger .dialog-head{gap:.45em;padding-bottom:.48em;margin-bottom:.6em}
+  .field-ledger .dialog-head h2{font-size:1.53em}
+  .ledger-dialog:has(.ledger-links) h2 small{display:none}
+  .ledger-links{gap:.58em;font-size:.88em}
+  .ledger-links svg{display:none}
+  .ledger-spread{display:flex;flex-direction:column;gap:.65em}
+  .ledger-nav{border:0;padding:0;flex-shrink:0}
+  .ledger-nav:after{display:none}
+  .ledger-pager{padding:0 0 .24em}
+  .ledger-pager h3{font-size:1.18em}
+  .ledger-pager button{min-width:36px}
+  .ledger-list{display:flex;gap:.52em;padding:2px 2px .35em;scroll-snap-type:x proximity}
+  .ledger-list .note-item{flex:none;flex-direction:column;gap:.34em;min-width:0;width:5.15em;padding:.2em .2em .42em;scroll-snap-align:start;border-bottom:2px solid transparent}
+  .ledger-list .note-item.picked{box-shadow:none;border-color:var(--red)}
+  .ledger-list .note-item .ledger-image{width:100%}
+  .ledger-list .note-item span:last-of-type{font-size:.88em}
+  .ledger-list .note-item span small,.ledger-list .note-item svg{display:none}
+  .ledger-list .note-item span .ledger-source{display:block;font-size:.87em;margin-top:.14em}
+  .ledger-page{grid-template-rows:auto minmax(5.5em,min(40dvh,56vw)) auto auto}
+  .ledger-caption{margin-bottom:.48em;gap:.72em}
+  .ledger-caption .ledger-topic{font-size:.87em;padding-right:.6em}
+  .ledger-caption h3{font-size:1.55em;white-space:nowrap}
+  .ledger-page .clue-brief{font-size:1.14em;margin:.6em 0;min-height:3.16em}
+  .ledger-tools{padding-top:.32em}
+  .ledger-tools .note-closeup,.ledger-tools summary{min-height:2.65em;font-size:.96em}
+  .ledger-transcript{padding:0 .55em;line-height:1.65}
+}
+@media(orientation:landscape) and (max-height:500px){
+  dialog.ledger-dialog{width:94vw;font-size:14px;overflow:auto}
+  .ledger-dialog .dialog-sheet{height:max(94dvh,294px);max-height:none;padding:.8em 1.2em}
+  .ledger-dialog .dialog-head{padding:0 0 .25em;margin:0 0 .38em}
+  .ledger-dialog .dialog-head h2{font-size:1.45em}
+  .ledger-spread{display:grid;grid-template-columns:32% minmax(0,1fr);gap:3%}
+  .ledger-nav{min-width:0;padding:0}
+  .ledger-list{display:block;overflow:auto}
+  .ledger-list .note-item{width:100%;flex-direction:row;gap:.6em;padding:.4em;min-height:0}
+  .ledger-list .note-item .ledger-image{width:3.7em}
+  .ledger-list .note-item span:last-of-type{font-size:1em}
+  .ledger-list .note-item.picked{box-shadow:inset 2px 0 var(--red)}
+  .ledger-list .note-item svg,.ledger-list .note-item small{display:none}
+  .ledger-list .note-item span .ledger-source{display:block;font-size:.86em;margin-top:.15em}
+  .ledger-page{grid-template-rows:auto minmax(0,1fr) auto auto}
+  .ledger-caption{margin-bottom:.3em}
+  .ledger-caption h3{font-size:1.36em}
+  .ledger-page .clue-brief{margin:.36em 0;font-size:1.09em;min-height:0}
+
+  .ledger-page .clue-picture{background:#4c301911}
+  .ledger-tools{padding-top:.15em}
+  .ledger-tools .note-closeup,.ledger-tools summary{min-height:2em}
+}

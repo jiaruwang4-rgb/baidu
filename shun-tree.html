@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两吊钱 · 剧情树 | 京报 1926</title>
+<style>
+@font-face{font-family:brush;src:url(data:font/woff2;base64,%%FONT%%)}
+*{box-sizing:border-box}
+:root{--ink:#282b26;--red:#902e20;--green:#345b53;--line:#a79b83;--paper:#efe9d9;--song:"Songti SC","STSong",SimSun,serif;--sans:"Microsoft YaHei","PingFang SC",sans-serif}
+html{background:#262c29;color:var(--ink);font:14px var(--sans)}
+body{margin:0;background:linear-gradient(100deg,#e9e0cc,transparent 45%,#eadfc9),var(--paper);min-height:100vh}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{padding:0;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid #bc853e;outline-offset:2px}
+header{background:#232b28;color:#f9eed2;border-bottom:3px solid #9f4936}
+.bar,nav,main{width:min(96%,1600px);margin:auto}
+.bar,.brand,nav,main,.cap,.key,footer{display:flex;align-items:center}
+.bar{justify-content:space-between;min-height:76px}
+.brand{gap:16px}.seal{border:1px solid #ffe4b783;background:#963824;box-shadow:0 0 0 3px #963824;font:21px brush;line-height:21px;padding:2px;color:#f7e8cc;writing-mode:vertical-rl}
+h1,h2,h3,p{margin:0}h1{font:42px brush;letter-spacing:.08em}
+.brand span{border-left:1px solid #ddcea670;padding:2px 0 2px 16px;font:bold 19px var(--song);letter-spacing:.23em}
+.edition{font:15px var(--song);letter-spacing:.15em;color:#e4d4b6}
+.edition b{display:inline-block;color:#efb7a4;border:1px solid #b77461;padding:4px 7px;margin-left:15px;font:12px var(--sans);letter-spacing:1px}
+nav{height:57px;border-bottom:3px double #867e69;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{display:flex;align-items:center;justify-content:center;flex:1;min-width:85px;height:100%;position:relative;font:bold 17px var(--song);letter-spacing:.09em;white-space:nowrap}
+nav a+a:before{content:'';height:15px;position:absolute;left:0;border-left:1px solid #93897580}
+nav a.on,nav a:hover{color:var(--red);background:linear-gradient(transparent,#b2614217)}
+nav a.on:after{content:'';position:absolute;height:4px;background:var(--red);bottom:0;left:10%;width:80%}
+main{align-items:stretch;padding:21px 0 15px;gap:22px;min-height:585px;height:calc(100dvh - 133px);max-height:960px}
+section{flex:1;display:flex;flex-direction:column;min-width:0}
+.cap{gap:20px;margin:0 0 15px}
+h2{font:clamp(29px,2.6vw,45px) brush;letter-spacing:.02em;white-space:nowrap}
+#sub{font:16px/1.65 var(--song);max-width:600px;color:#534c3d;border-left:1px solid var(--line);padding-left:18px}
+#date{color:var(--red);font:bold 13px var(--song);letter-spacing:2px;margin:0 0 3px}
+.pan{flex:1;overflow:auto;position:relative;background:linear-gradient(90deg,#75654408 1px,transparent 1px),linear-gradient(#75654408 1px,transparent 1px),#e0d6be66;background-size:22px 22px;border:1px solid #ab9d80;box-shadow:inset 0 0 36px #48382109;scrollbar-width:thin;scrollbar-color:#93866b transparent}
+#map{position:relative;width:100%;height:100%;min-width:895px;min-height:400px}
+svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+path{fill:none;stroke:#958b74;stroke-width:1.6;stroke-linejoin:round}
+path.lit{stroke:var(--red);stroke-width:2.4}
+.node{position:absolute;width:16.9%;height:clamp(75px,10.3vh,98px);transform:translate(-50%,-50%);border:1px solid #9d9278;background:#f9f4e6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;box-shadow:0 3px 0 #75684919;padding:5px;transition:box-shadow .14s}
+#map.dense{min-height:438px}.dense .node{height:clamp(68px,9.1vh,85px)}
+.node b{font:bold clamp(15px,1.25vw,19px)/1.25 var(--song)}
+.node small{font:clamp(11px,.89vw,14px)/1.35 var(--sans);color:#685f4c;text-wrap:balance}
+.node:hover,.node.active{box-shadow:0 0 0 3px var(--paper),0 0 0 5px #ae452f}
+.node.related:not(.main,.ending){border-color:#9c4432}
+.node.main{background:#284841;color:#fff6df;border-color:#1b352f}
+.node.main small,.node.ending small{color:#f4e4cb}
+.node.choice{border-top:3px solid #35665d}
+.node.choice b{color:#2f5c52}
+.node.risk{border-color:#a55645;background:#f6e5d7;color:#852e21}
+.node.aside{border-style:dashed;background:#eee8d8}
+.node.ending{color:white;background:var(--red);border-color:#7f2e21;box-shadow:inset 0 0 0 3px #973726,inset 0 0 0 4px #d9aa7c88}
+.node.ending.active,.node.ending:hover{outline:2px solid var(--red);outline-offset:3px}
+.key{gap:14px;font-size:12px;color:#5d5545;flex-wrap:wrap;padding-top:14px}
+.key span{display:flex;align-items:center;gap:5px}
+.key i{display:inline-block;width:11px;height:11px;border:1px solid var(--line)}
+.key em{font-style:normal;margin-left:auto}
+aside{width:clamp(310px,25vw,398px);background:#f9f4e7;border:1px solid #a49779;display:flex;flex-direction:column;position:relative;box-shadow:0 4px 10px #6654330d}
+#art{position:relative;height:clamp(132px,21vh,229px);background-position:50% 45%;background-size:cover;flex-shrink:0}
+#art:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#161b16cc)}
+#folio{position:absolute;bottom:10px;left:18px;font:14px var(--song);letter-spacing:2px;color:#fff7de;z-index:1}
+#file{overflow:auto;scrollbar-width:thin;scrollbar-color:#ab9b7e transparent;padding:18px 20px;flex:1}
+#type{color:var(--red);letter-spacing:.13em;font: bold 13px var(--song)}
+h3{font:28px/1.4 brush;margin:4px 0 8px}
+#file p{font:16px/1.8 var(--song)}
+.notes{padding:13px 0 0;margin:14px 0 0;border-top:1px solid #c4b79f}
+.notes b{display:block;font: bold 15px/1.6 var(--song);color:#884231;margin-bottom:4px}
+#links{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 0}
+#links a{font-size:13px;line-height:1.5;padding:5px 8px;color:var(--green);border:1px solid #9fac94;background:#e7ecde}
+#links a:hover{color:#f2eee0;background:var(--green)}
+footer{border-top:3px double #b7a888;justify-content:space-between;padding:12px 18px;font: bold 15px var(--song)}
+footer a:hover{color:var(--red)}
+#close,.phone{display:none}
+@media(max-width:1200px) and (min-width:821px){
+main{gap:12px}.key em{width:100%}#map{min-width:855px}aside{width:294px}#sub{font-size:14px}
+}
+@media(max-width:820px){
+.bar,nav,main{width:94%}.bar{min-height:62px}.edition{font-size:0}.edition b{font-size:10px;margin:0}.seal{font-size:16px;line-height:16px}h1{font-size:29px}.brand{gap:10px}.brand span{font-size:15px;padding-left:10px}nav{height:47px}nav a{font-size:15px;min-width:75px}
+main{height:auto;min-height:0;max-height:none;padding:14px 0;display:block}.cap{display:block;margin-bottom:10px}#sub{border:0;padding:0;font-size:14px;line-height:1.5;margin-top:4px}#date{font-size:12px}
+#map{min-width:835px;min-height:415px}#map.dense{min-height:460px}.pan:has(.dense){min-height:466px} .pan{height:max(420px,calc(100dvh - 324px))}.key{gap:9px}.key em{display:none}.phone{display:block;font:12px var(--sans);margin:10px 0;color:#6e493b}
+aside{display:none}aside.open{position:fixed;display:flex;z-index:4;bottom:0;left:0;width:100%;height:min(75dvh,650px);box-shadow:0 -5px 20px #1e191747,0 0 0 100vh #1a1e1c88}
+#close{display:block;position:absolute;top:9px;right:10px;background:#262c29db;border:1px solid #eee7d6;color:#fff;width:38px;height:38px;font:24px var(--sans);z-index:5}
+#art{height:118px}
+}
+</style>
+<header><div class="bar"><div class="brand"><div class="seal">京報</div><h1>两吊钱</h1><span>剧情树</span></div><div class="edition">一九二六年　三月　北京<b>含全部剧透</b></div></div></header>
+<nav aria-label="选择日期或支线"></nav>
+<main>
+<section><div class="cap"><div><div id="date"></div><h2></h2></div><p id="sub"></p></div>
+<div class="pan"><div id="map"></div></div>
+<div class="key"><span><i style="background:#284841"></i>要事</span><span><i style="border-top:3px solid #35665d"></i>选择</span><span><i style="background:#f6e5d7;border-color:#a55645"></i>关系</span><span><i style="border-style:dashed"></i>旁线</span><span><i style="background:#902e20"></i>结局</span><em>点节点看详情　连线表示关联，汇合处不必全走</em></div>
+<div class="phone">左右滑动看全图，点节点读详情。连线表示关联，汇合处不必全走。</div></section>
+<aside><div id="art"><span id="folio"></span></div><button id="close" aria-label="收起详情">×</button><div id="file" aria-live="polite"></div><footer></footer></aside>
+</main>
+<script>
+const pages=%%DATA%%;
+const art=%%ART%%;
+const $=q=>document.querySelector(q), map=$('#map'),panel=$('aside'),nav=$('nav');
+const all=Object.fromEntries(pages.flatMap(p=>p.nodes.map(n=>[n.id,n])));
+const mobile=matchMedia('(max-width:820px)');
+let cur=-1,focusNode;
+const link=(k,label)=>'<a href="#'+k+'">'+label+'</a>';
+const tags={main:'要事',choice:'抉择',risk:'关系',aside:'旁线',ending:'结局'};
+nav.innerHTML=pages.map(p=>link(p.nodes[0].id,p.label)).join('');
+function cols(){return cur===4?4:5}
+function rows(){return cur===3||cur===4?5:4}
+function draw(){
+ const w=map.clientWidth,h=map.clientHeight;
+ const el=k=>document.getElementById('n-'+k);
+ const at=n=>[w*(n.x-.5)/cols(),h*(n.y-.5)/rows()];
+ const lines=[];
+ const nodes=pages[cur].nodes;
+ const lit=new Set([focusNode.id]);
+ function trace(n,up){for(let a of nodes)if((up?n.p.includes(a.id):a.p.includes(n.id))&&!lit.has(a.id)){lit.add(a.id);trace(a,up)}}
+ trace(focusNode,true);trace(focusNode,false);
+ for(const n of nodes){
+ el(n.id).classList.toggle('related',lit.has(n.id));
+ el(n.id).classList.toggle('active',n===focusNode);
+ el(n.id).setAttribute('aria-pressed',String(n===focusNode));
+ for(const k of n.p){
+ const a=all[k],hot=lit.has(n.id)&&lit.has(k);
+ let [x,y]=at(a),[u,v]=at(n),d='';
+ if(n.x===a.x)d='M'+x+' '+y+'V'+v;
+ else{
+ const r=x+w/(cols()*2),l=u-w/(cols()*2);
+ if(n.x===a.x+1)d='M'+x+' '+y+'H'+r+'V'+v+'H'+u;
+ else{const b=y+(a.y===rows()?-1:1)*h/(rows()*2);d='M'+x+' '+y+'H'+r+'V'+b+'H'+l+'V'+v+'H'+u}
+ }
+ lines.push([+hot,'<path d="'+d+'" class="'+(hot?'lit':'')+'"/>']);
+ }}
+ $('svg').innerHTML=lines.sort((a,b)=>a[0]-b[0]).map(t=>t[1]).join('');
+}
+function show(k,open=true){
+ const n=all[k]||all.start,p=pages[n.page],change=cur!==n.page;
+ cur=n.page;focusNode=n;
+ if(change){
+ [...nav.children].forEach((a,i)=>a.classList.toggle('on',cur===i));
+ nav.scrollLeft=nav.children[cur].offsetLeft-nav.clientWidth/2;
+ $('#date').textContent=p.date;$('h2').textContent=p.title;$('#sub').textContent=p.sub;
+ map.classList.toggle('dense',rows()===5);map.style.minWidth=cols()===4?'715px':'';
+ map.innerHTML='<svg aria-hidden="true"></svg>'+p.nodes.map(a=>'<button id="n-'+a.id+'" data-key="'+a.id+'" class="node '+a.kind+'" style="width:'+(84.5/cols())+'%;left:'+((a.x-.5)*100/cols())+'%;top:'+((a.y-.5)*100/rows())+'%"><b>'+a.t+'</b><small>'+a.s+'</small></button>').join('');
+ $('#art').style.backgroundImage='url('+art[p.pic-1]+')';
+ $('footer').innerHTML=[(cur+pages.length-1)%pages.length,(cur+1)%pages.length].map((i,j)=>link(pages[i].nodes[0].id,j?pages[i].label+'　→':'←　'+pages[i].label)).join('');
+ }
+ const next=p.nodes.filter(b=>b.p.includes(n.id)).map(b=>b.id);
+ const jumps=[...new Set([...n.link,...next])];
+ $('#file').innerHTML='<div id="type">'+(tags[n.kind]||'走访')+'　／　'+n.s+'</div><h3>'+n.t+'</h3><p>'+n.body+'</p><div id="links">'+jumps.map(v=>link(v,(all[v].page===cur?'':pages[all[v].page].label+' · ')+all[v].t+' ↗')).join('')+'</div>'+n.notes.map(([t,d])=>'<div class="notes"><b>'+t+'</b><p>'+d+'</p></div>').join('');
+ $('#file').scrollTop=0;
+ $('#folio').textContent='永顺商行　·　三月'+['十六','十七','十八','十九','二十'][p.pic-1]+'日';
+ panel.classList.toggle('open',open);
+ draw();
+ const pan=$('.pan'),el=$('#n-'+n.id);
+ if(change||el.offsetLeft-el.offsetWidth/2<pan.scrollLeft||el.offsetLeft+el.offsetWidth/2>pan.scrollLeft+pan.clientWidth)pan.scrollLeft=el.offsetLeft-pan.clientWidth/2;
+}
+function closePanel(){panel.classList.remove('open')}
+document.addEventListener('click',e=>{
+ if(mobile.matches&&panel.classList.contains('open')&&!panel.contains(e.target)){e.preventDefault();return closePanel()}
+ const el=e.target.closest('[data-key],a');
+ if(!el)return;
+ e.preventDefault();
+ const k=el.dataset.key||el.hash.slice(1);
+ if(location.hash!=='#'+k)history.pushState(null,'','#'+k);
+ show(k,!nav.contains(el)&&!$('footer').contains(el));
+});
+$('#close').onclick=closePanel;
+window.onkeydown=e=>{if(e.key==='Escape')closePanel()};
+window.onpopstate=()=>show(location.hash.slice(1),!!location.hash);
+show(location.hash.slice(1),!!location.hash);
+new ResizeObserver(draw).observe(map);
+</script></html>
+<!-- %%LICENSE%% -->

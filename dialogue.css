@@ -1,0 +1,120 @@
+/* 对面交谈。左页始终留给受访者，玩家的话从纸面右侧进入。 */
+.expression{display:inline-flex;width:1.56em;height:1.56em;color:var(--red);vertical-align:middle;transform:rotate(var(--tilt));margin:-.12em .07em 0 .34em;user-select:none}
+.expression svg{width:100%;height:100%;overflow:visible}
+dialog.face-dialog{width:min(54em,94vw,150dvh);max-height:94dvh}
+.face-dialog::backdrop{background:#1a100bbb;backdrop-filter:blur(5px)}
+.face-dialog .dialog-sheet{
+  --gutter:1.75em;
+  display:grid;grid-template-columns:43% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
+  height:min(27.5em,90dvh);gap:0 var(--gutter);padding:1.35em var(--gutter) 1.35em 1.35em;outline-offset:-.55em;
+}
+.chat-art{
+  grid-area:1/1/-1/2;position:relative;container-type:size;overflow:hidden;isolation:isolate;
+  background:#563b27;box-shadow:0 0 0 1px #512c19,0 0 0 .2em #edd7b7,0 0 0 .25em #9e7955,0 .38em .9em #39231066;
+}
+.chat-art.teacher{background:#745134 url("assets/office.png") 70% center/cover}
+.cast-image{
+  display:block;position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 200%;
+  transform:scale(1.025);
+}
+.chat-log.has-earlier{mask-image:linear-gradient(transparent,#000 1.05em)}
+.clue-photo>.cast-image{inset:33% auto auto 50%;width:max(100cqw,100cqh);aspect-ratio:1;translate:-50% -33%}
+.clue-prose details summary{cursor:pointer;font-weight:bold;color:var(--red)}
+.clue-prose .chat-log{max-height:38dvh}
+.clue-prose .chat-log p{font-size:1em}
+.chat-art .cast-image{inset:33% auto auto 50%;width:max(100cqw,100cqh);aspect-ratio:1;translate:-50% -33%}
+.chat-art.teacher .cast-image{background-size:255% auto}
+.speaking-thumb .cast-image{transform:translateY(8%) scale(1.27)}
+.face-dialog .dialog-head{grid-area:1/2;display:flex;gap:.6em;margin:0;border:0;padding:0 0 .45em}
+.face-dialog .dialog-head:after{content:'';flex:1;border-top:3px double var(--rule)}
+.face-dialog .dialog-head h2{font-size:2em;letter-spacing:.06em}
+.face-dialog .dialog-head .icon{order:1;min-width:36px;min-height:36px}
+.chat-log{
+  min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a57f5e66 transparent;
+  display:flex;flex-direction:column;gap:.88em;padding:.55em .42em .68em;
+}
+.chat-log:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.chat-mine,.chat-theirs{display:flex;align-items:flex-start;gap:.82em;flex:none;position:relative}
+.chat-log>:first-child{margin-top:auto}
+.chat-log.repose>:last-child{margin-bottom:auto}
+.chat-mine{justify-content:flex-end}
+.chat-mine .evidence-thumb{font-size:.85em;margin:.18em .22em 0 0;box-shadow:0 0 0 1px #845e37,0 0 0 3px #e7d2ab,1px 3px 6px #311e1066}
+.chat-log p{position:relative;width:fit-content;max-width:87%;margin:0;padding:.48em .83em .53em;font-size:1.07em;line-height:1.65;overflow-wrap:anywhere;text-wrap:pretty}
+.chat-mine p{max-width:76%;color:#fff5de;background:#543826;border-radius:.55em .08em .55em .55em;box-shadow:0 .1em .2em #45291421}
+.chat-theirs p{background:#fff9e6c2;border:1px solid #93664170;box-shadow:0 .12em .24em #45291413;border-radius:.05em .55em .55em .55em}
+.chat-log p:before{position:absolute;content:'';width:.54em;aspect-ratio:1;transform:rotate(45deg);top:.78em;background:inherit}
+.chat-mine p:before{right:-.24em}
+.chat-theirs p:before{left:-.32em;border:1px solid #93664170;border-right:none;border-top:none;background:#fff7e5}
+.chat-theirs .expression{font-size:1.08em}
+.chat-replies{display:grid;gap:.44em;padding-top:.68em;border-top:1px dashed var(--rule)}
+.chat-replies:empty{display:none}
+.chat-suggest{
+  display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.45em .74em;min-height:2.55em;
+  color:#7d2115;font-weight:bold;border:1px solid #a3452e9e;background:#a3422210;text-align:left;
+}
+.chat-suggest:hover{background:#a3422224;border-color:var(--red)}
+.chat-suggest svg{transition:transform .18s}
+.chat-suggest:hover svg{transform:translateX(.15em)}
+.chat-replies form{margin:0;min-height:2.7em}
+.chat-replies input{background:#fff8e68a;padding:.36em .7em}
+.chat-replies input:focus-visible{outline-width:2px;outline-offset:-2px}
+.chat-replies input::placeholder{color:#715a46}
+.chat-replies form button{padding:0 .9em}
+.chat-alternative,.chat-footer{display:flex;align-items:center;justify-content:space-between;gap:.3em}
+.chat-footer{margin-top:.7em;min-height:2.5em}
+.chat-footer small{font-size:clamp(12px,.75em,17px)}
+.chat-notice{margin:auto;text-align:center}
+.chat-footer .ink{font-size:1.12em;padding:.48em .92em;margin-left:auto}
+.chat-footer .back,.chat-alternative .back{padding:.5em 0;font-size:.96em;color:var(--soft)}
+.chat-alternative{font-size:.87em;color:#852617}
+.chat-alternative .back{text-decoration:underline;text-underline-offset:.18em}
+.chat-footer .back:hover,.chat-alternative .back:hover{color:var(--red)}
+.listening i{display:inline-block;vertical-align:middle;width:.34em;height:.34em;border-radius:50%;margin:.2em;background:var(--soft);animation:thinking 1.2s infinite both}
+.listening i:nth-child(2){animation-delay:.15s}
+.listening i:last-child{animation-delay:.3s}
+@keyframes thinking{0%,55%,100%{opacity:.36;transform:none}28%{opacity:1;transform:translateY(-.22em)}}
+@media(prefers-reduced-motion:no-preference){
+  .chat-log>:last-child{animation:reveal .25s ease-out}
+  .chat-log>:last-child .expression{animation:imprint .3s .1s ease-out backwards}
+}
+@keyframes imprint{from{scale:1.5;opacity:.1}70%{scale:.94;opacity:1}to{scale:1}}
+@media(max-width:900px),(max-height:575px){
+  .face-dialog .dialog-sheet{--gutter:1.18em;grid-template-columns:39% minmax(0,1fr);padding:1.1em var(--gutter)}
+  .face-dialog .dialog-head h2{font-size:1.8em}
+  .chat-log p{font-size:1em;line-height:1.54}
+  .chat-footer .ink{font-size:1.04em;padding:.48em .78em}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:560px){
+  dialog.face-dialog{width:min(94vw,29em)}
+  .face-dialog .dialog-sheet{height:min(93dvh,46em);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) auto minmax(0,1fr) auto auto}
+  .chat-art{grid-area:1/1}
+  .face-dialog .dialog-head{grid-area:2/1;padding:.56em 0 .08em}
+  .chat-log{gap:.7em}
+  .chat-log p{padding:.46em .66em}
+  .chat-replies{padding-top:.45em}
+  .chat-suggest{padding:.42em .6em}
+  .chat-footer{margin-top:.4em}
+  .chat-footer small{font-size:12px}
+  .chat-footer .chat-notice{line-height:1.25;text-wrap:balance}
+}
+@media(max-width:360px) and (orientation:portrait){
+  .face-dialog .dialog-sheet{--gutter:.95em;padding:.95em;grid-template-rows:minmax(0,.78fr) auto minmax(0,1fr) auto auto}
+  .chat-log{padding-block:.36em;gap:.48em}
+  .chat-log p{font-size:15px;line-height:1.5;padding:.35em .52em}
+  .chat-theirs p{max-width:94%}
+  .chat-suggest{font-size:15px}
+  .chat-footer .ink{font-size:15px;padding-inline:.52em}
+  .chat-footer .back{font-size:14px}
+  .chat-footer .chat-notice{max-width:4.2em}
+}
+@media(orientation:landscape) and (max-height:500px){
+  dialog.face-dialog{font-size:clamp(13px,3.6dvh,16px);width:min(95vw,193dvh)}
+  .face-dialog .dialog-sheet{height:94dvh;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+  .chat-art{grid-area:1/1/-1/2}
+  .face-dialog .dialog-head{grid-area:1/2;padding:0}
+  .chat-log{gap:.5em;padding-block:.42em}
+  .chat-log p{padding:.34em .7em;line-height:1.48}
+  .chat-replies{gap:.3em;padding-top:.44em}
+  .chat-replies form,.chat-suggest{min-height:2.4em}
+  .chat-footer{margin-top:.25em}
+}

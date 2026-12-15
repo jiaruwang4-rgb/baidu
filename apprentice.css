@@ -1,0 +1,17 @@
+/* 永顺门前，每一天独立一张画，落点以画面百分比标注。 */
+.yard2,.pic-yard2{--yard:url("assets/yard2.png")}
+.yard3,.pic-yard3{--yard:url("assets/yard3.png")}
+.yard4,.pic-yard4{--yard:url("assets/yard4.png")}
+.yard5,.pic-yard5{--yard:url("assets/yard5.png")}
+.ix-field .view.yard,.a-pic[class*="pic-yard"]:before{background-image:var(--yard)}
+.ix-field .view.yard1{--yard:url("assets/shop.png")}
+.view.yard1:after{content:"";width:4.2%;height:2.2%;position:absolute;left:9.2%;top:55.5%;background:repeating-linear-gradient(90deg,#86291e66 0 1px,transparent 1px 16%),#d78a64;transform:skewX(-36deg) rotate(-5deg);box-shadow:0 2px 1px #391d11;pointer-events:none}
+.ix-field .view.yard .spot.ap-object:before{height:var(--depth,20cqh)}
+.ix-field .view .spot.ap-object:before{height:var(--depth,18cqh);width:var(--breadth,11cqw)}
+.ix-field .view .spot.ap-person:before{height:45cqh;width:11cqw}
+.ix-field .view .spot.ap-person,.ix-field .view .spot.ap-object{z-index:1}
+.ix-field .view .spot.ap-object i{color:#f0ca8a}
+.ix-fieldbar .ap-days{font-size:.85em;color:#f3d3a6;letter-spacing:.12em}
+.ix-ticket:nth-child(3){position:relative}
+.ix-ticket:nth-child(3):after{content:"五日新篇";position:absolute;top:1em;right:1em;background:#892b20;color:#f8ebc7;line-height:1;padding:.48em .65em;font-size:.77em;letter-spacing:.12em;border:1px solid #ffd197}
+@media(max-width:560px){.ix-fieldbar .ap-days{font-size:.8em;letter-spacing:0}}
