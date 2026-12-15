@@ -117,7 +117,7 @@ function layout(){
       <aside class="ed-tray paper" aria-label="候选报道">
         <div class="ed-tray-title"><h2>候选报道</h2><span>共 ${deck.length} 篇</span></div>
         <p class="ed-tip" aria-live="polite">点选${occupied?'替换':'填入'}<b>「${slotNames[s.slot]}」</b><span>，或拖到版面</span></p>
-        ${s.market?'<span class="ix-bump">'+s.market.label+'　'+(s.market.copies>0?'+':'')+s.market.copies+' 份</span>':''}
+        ${s.market?'<span class="ix-bump">'+(s.south?(s.market.copies>=200?'发行处捎话，明早多备几捆。':s.market.copies<0?'今早又有几户来退报。':'柜上又有人预订了。'):s.market.label+'　'+(s.market.copies>0?'+':'')+s.market.copies+' 份')+'</span>':''}
         <div class="ed-articles">${deck.map(editionCard).join('')}</div>
       </aside>
       <div class="ed-commands">

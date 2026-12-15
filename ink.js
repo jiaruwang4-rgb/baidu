@@ -1,7 +1,7 @@
 'use strict';
 // 六条主线独立存档。沿用两期记者采访底稿、十二组物证和寻人篇原有的分支函数。
 if(!location.search.includes('classic')&&!scenePreview)(()=>{
- const key='jingbao.six.shun.1', old=arcLoad(key,null);
+ const key='jingbao.six.shun.press2', old=arcLoad(key,null);
  let g=old?.game||null,history=old?.history||[],book=arcLoad(key+'.book',[]),onCover=true;
  let buttons=[],actions=[],busy=false,canSave=true;
  const paper=i=>i===1?firstLeads:secondLeads;
@@ -25,7 +25,13 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    if(history.length>80)history.shift();
  }
  function decide(label,fn){return ()=>{keep(label);fn()}}
- function change(page,params={}){Object.assign(g,{page,beat:0},params);render()}
+ function change(page,params={}){
+   if(page==='parting'&&g.shun?.modern&&!g.final.south){
+     southEnd(g);
+     for(const line of g.final.after)thought('散账以后',line,'后来');
+     if(g.final.after.length)page='southLater'
+   }
+   Object.assign(g,{page,beat:0},params);render()}
  function record(kind,who,t,tag='',pic=''){
    if(!g[kind].some(x=>x.who===who&&x.text===t))g[kind].push({day:g.day,who,text:t,tag,pic})
  }
@@ -66,10 +72,35 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    ['返回封面',()=>{saveNow();onCover=true;render()}]
   ])+'<p class="ix-foot">'+(canSave?'当前进度自动保存在本机。':'浏览器无法保存，请先不要关掉这一页。')+'</p>')
  }
+ function southTimeline(){
+   const a=g.shun,days=g.days;
+   const actual=(d)=>days[d-1].printed?.map(row=>row[0]);
+   const copy=d=>{
+     const f=days[d-1],pos=f.board?.slots.indexOf(g.id);
+     return !actual(d)?'尚未开机':pos<0?'南街的稿子留在了抽屉里。':slotNames[pos]+'《'+actual(d)[pos]+'》'
+   };
+   const notes=[
+     [copy(1),a.advice==null?'':shunAdvice[a.advice],a.window==='listen'?'隔着柜台，掌柜认出了报数的声音。':a.window==='blame'?'街坊提着菜篮子走了。':a.window==='shown'?'站在柜台后面，看不见门槛。':''],
+     [copy(2),a.stand==='follow'?'陪保人走到东四，记下了门牌。':a.stand==='card'?'名片夹进了报纸。':'',a.sourceBurned?'报里出现了老许的姓。':a.xu==='quiet'?'老许折了一张对票。':'',a.pledge==='stand'?'永顺退了半版广告。':a.pledge==='yield'?'为了留下广告，我抽掉了稿子。':''],
+     [({hand:'我去了一趟东四。回到南街，春生已走。',bundle:'把报夹进了去东四的报捆。',courier:'托卖报的照门牌找人，念给他听。',stay:'我留在了南街。'})[a.delivery],a.invited?'让保人亲自去问小顺。':'',a.visits.includes('signed')?'春生承认替父签领。':a.sourceBurned&&a.visits.includes('southProof')?'春生不肯再说落款的事。':''],
+     [a.apology?'当着马四的面认下那篇稿。':a.father==='known'?'马四知道了谁在替他搬货。':a.father==='wait'?'让春生自己同父亲解释。':'',a.visits.includes('count')?'掌柜承认曾经催过两箱一块儿搬。':''],
+     [g.final?.title,...(g.final?.after||[])]
+   ];
+   const path=notes.slice(0,g.day).map((items,i)=>{
+     const entries=history.flatMap(({label,day:d},ix)=>d===i+1?[[label,()=>rewind(ix)]]:[]);
+     const lines=items.filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('');
+     return '<section><b>'+day(i+1)+'</b>'+(lines||'<p>这一天的手记还没写完。</p>')+
+       (entries.length?'<details><summary>翻回这一天　'+entries.length+' 处</summary>'+menuRows(entries)+'</details>':'')+'</section>'
+   }).join('');
+   sheet('南街行迹','<div class="sc-path">'+path+'</div>',true)
+ }
+ function rewind(i){
+   const {label}=history[i];
+   sheet('从这里重读？','<p>回到“'+esc(label)+'”之前。之后的进度将重写，见过的结局仍会保留。</p>'+menuRows([['确定回溯',()=>{g=history[i].game;history.length=i;render()}],['再想想',timeline]]))
+ }
  function timeline(){
-  sheet('行迹',history.length?menuRows(history.map(({label,day:d},i)=>[day(d)+'　'+esc(label),()=>{
-    sheet('从这里重读？','<p>回到“'+esc(label)+'”之前。之后的进度将重写，见过的结局仍会保留。</p>'+menuRows([['确定回溯',()=>{g=history[i].game;history.length=i;render()}],['再想想',timeline]]))
-  }]).reverse()):'<p>做出选择后，可以从这里回去重读。</p>')
+   if(g.shun?.modern)return southTimeline();
+   sheet('行迹',history.length?menuRows(history.map(({label,day:d},i)=>[day(d)+'　'+esc(label),()=>rewind(i)]).reverse()):'<p>做出选择后，可以从这里回去重读。</p>')
  }
  function favour(){
     const n=neighbour(),[title,narrator,ask,...ways]=smallFavours[g.id];
@@ -84,7 +115,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
     sheet('四月里的一封信','<div class="ix-letter"><small>京報館　王先生收</small><h3>'+heading+'</h3><p>'+letter+'</p><div>'+signature+'</div></div><h4>三月十七日 · '+title+'</h4><p>'+act+'</p>',true)
  }
  function album(){
-    const entries=book.slice().reverse().map(x=>'<article><div><small>'+x.arc+'</small><h3>'+x.title+'</h3><p>'+x.body+'</p><p>'+x.words+'</p><p>'+x.delivery+'</p>'+(x.letter?mark('拆阅来信 · '+x.letter.title,()=>postmark(x.letter),'ix-link'):'')+'</div></article>');
+    const entries=book.slice().reverse().map(x=>'<article><div><small>'+x.arc+'</small><h3>'+x.title+'</h3><p>'+x.body+'</p>'+(x.after||[]).map(line=>'<p>'+esc(line)+'</p>').join('')+'<p>'+x.words+'</p><p>'+x.delivery+'</p>'+(x.letter?mark('拆阅来信 · '+x.letter.title,()=>postmark(x.letter),'ix-link'):'')+'</div></article>');
     sheet('结局簿',entries.join('')||'<p>晚报出街后，故事会慢慢有回音。</p>',true)
  }
  function journal(clues=false){
@@ -92,6 +123,10 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    if(!clues&&g.id!=null){
      body+='<h3>正在追访　'+firstLeads[g.id].title+'</h3>'+editionsInJournal();
      if(g.page==='field'&&g.day===1&&!g.days[0].seen.length&&g.days[0].spent===1&&g.meeting<0&&g.asking==null&&!g.shun?.visits.length)body+=mark('改跟另一张稿签',()=>{g.notes=[];g.id=null;delete g.shun;g.near=false;delete g.asking;g.days[0]=dayState();change('dispatch')},'ix-link');
+   }
+   if(g.shun?.modern&&g.page!=='inquiry'&&g.page!=='parting'&&g.page!=='final'&&g.page!=='southLater'&&g.page!=='shunEnd'){
+     body+=mark(svg('files')+' 对照两页材料　'+southClips(g).length+' 件',()=>openCase('pair'),'ix-link sc-start');
+     if(!clues)for(const [k,v] of Object.entries(g.shun.theory||{}))body+='<p><b>'+southThreads[k][0]+'</b>　'+v.line+'</p>'
    }
    let rows=[...g[clues?'facts':'notes']];
    if(clues)for(const k of arcState(g.path,g.memory||{}).notes){
@@ -109,12 +144,12 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    sheet(clues?'线索本':'采访手记',body,true);
  }
  function help(){
-  sheet('办报须知','<p>六张稿签任选一条追到第五天。前两天点人问话、点物看细节。每次外出有四段工夫，到场算一段，等人和跑腿才另占时间。读字不赶钟。左上角的路签可去另一处，每天有一次机会。看看现场的物件再去，也许能换个问法。</p><p>右下角随时可以回馆。收据、口述和私话各有来处，核稿题可以跳过。选好要登的文字，再排好头条、短讯、边栏。点版位再点稿件，也能直接拖动。换下自己的稿子，就算暂缓刊登。排版时能看预估销量，付印后到手记里翻成报、查销量。没达标也能接着走访。遇到可能泄露身份或没核实的稿子，付印前可以拿红笔改。若采访吃了闭门羹，可以回去当面认错。</p><p>第二天还可以折回去。倘若顺手帮个小忙，收笔后记得查看四月来信。若不曾见上面，十八日可以请小孟去捎口信。十九日赴约，第二天就有机会看到他们的下文。</p><p>选《学徒受伤》，每天经过永顺，都能在门前看看新来的人和东西。同一个人，见过别的物件再问，可能还会开口。第三天寻人只够另访两处，顺路回永顺不占名额。请在对话中选择问法、出示证据。空格或回车翻句，数字键选择，J 看手记，N 查线索，Esc 进设置。</p><p>全篇采用预写选项，断网也可游玩。设置里可查看行迹、重选或调节配乐。</p>')
+  sheet('办报须知','<p>六张稿签任选一条追到第五天。前两天点人问话、点物看细节。每次外出有四段工夫，到场算一段，等人和跑腿才另占时间。读字不赶钟。左上角的路签可去另一处，每天有一次机会。看看现场的物件再去，也许能换个问法。</p><p>右下角随时可以回馆。收据、口述和私话各有来处，核稿题可以跳过。选好要登的文字，再排好头条、短讯、边栏。点版位再点稿件，也能直接拖动。换下自己的稿子，就算暂缓刊登。排版时能看预估销量，付印后到手记里翻成报、查销量。没达标也能接着走访。遇到可能泄露身份或没核实的稿子，付印前可以拿红笔改。若采访吃了闭门羹，可以回去当面认错。</p><p>第二天还可以折回去。倘若顺手帮个小忙，收笔后记得查看四月来信。若不曾见上面，十八日可以请小孟去捎口信。十九日赴约，第二天就有机会看到他们的下文。</p><p>选《学徒受伤》，手记里可对照两条材料，写下推测。去找春生或掌柜时，自己挑一页出示。回馆可自拟题目和引文。第二天找卖报人，看看你的稿子传到了谁手里。每天经过永顺，都能在门前看看新来的人和东西。同一个人，见过别的物件再问，可能还会开口。第三天寻人只够另访两处，顺路回永顺不占名额。请在对话中选择问法、出示证据。空格或回车翻句，数字键选择，J 看手记，N 查线索，Esc 进设置。</p><p>全篇采用预写选项，断网也可游玩。设置里可查看行迹、重选或调节配乐。</p>')
  }
  function coverPage(){
    let currentSave=g?day(g.day)+'　'+(g.id==null?'报到':firstLeads[g.id].title):'三月十六日至二十日　　北京';
    return '<section class="frontispiece"><nav>'+mark('玩法',help,'cover-help')+mark('配乐',()=>soundtrack.panel(),'cover-help')+mark(svg(sound?'speaker-high':'speaker-slash'),toggleSound,'cover-help','aria-label="声音"')+'</nav><div class="cover-main"><div class="cover-kicker">民国十五年　北京</div><h1>京報<span class="seal">一九二六</span></h1><h2>见报之前</h2><p>“这话我能跟您说。<br>您可别一转身，就给我印出来。”</p><div class="cover-actions">'+mark((g?'接着玩':'走进报馆')+svg('arrow-right'),g?resume:start,'ink red')+
-     (g?mark('重新开局',()=>sheet('重新开局？','<p>仅替换六条主线的当前进度。结局簿和原版存档保留。</p>'+menuRows([['重新开始',start],['取消',closeModal]])),'cover-alt'):mark('直接看稿签',()=>{start();change('dispatch')},'cover-alt'))+'</div><div class="cover-status">'+currentSave+'</div></div><div class="cover-foot"><span>学徒受伤　　两吊钱</span><a href="?classic=1">原五日篇　›</a></div></section>'
+     (g?mark('重新开局',()=>sheet('重新开局？','<p>仅替换六条主线的当前进度。结局簿和原版存档保留。</p>'+menuRows([['重新开始',start],['取消',closeModal]])),'cover-alt'):mark('直接看稿签',()=>{start();change('dispatch')},'cover-alt'))+'</div><div class="cover-status">'+currentSave+'</div></div><div class="cover-foot"><span>学徒受伤　　两吊钱　　南街追访版</span><a href="?classic=1">原五日篇　›</a></div></section>'
  }
  function stage(place,im,body,cls=''){
    return onTop(place)+'<div class="ix-stage '+cls+'">'+(im?art(im):'')+body+'</div>'
@@ -130,7 +165,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function dispatch(){
    return stage('京报馆','floor','<div class="ix-assign"><h1>早班来件</h1><p>三月十六日　　挑一件出门打听，傍晚回馆交稿。</p><div class="ix-grid">'+cityBeats.map((r,i)=>option(cardImg(r.art)+'<b>'+firstLeads[i].title+'</b><em>'+r.lead+'</em>',decide(firstLeads[i].title,()=>{
-     g.id=i;if(i===2)g.shun={visits:[]};else delete g.shun;thought('今天的派稿',r.lead,'记事');change('arrival')
+     g.id=i;if(i===2)g.shun={visits:[],modern:true};else delete g.shun;thought('今天的派稿',r.lead,'记事');change('arrival')
    }),'ix-ticket')).join('')+'</div></div>','ix-table')
  }
  function street(){
@@ -143,11 +178,72 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
      issue().arrived=true;change('field')
    },null,'四下看看')
  }
+ // 南街专访：翻页、选择纸片可以中断，恢复时仍回到原来的那句话。
+ function openCase(mode){
+   g.inquiry={mode,ids:[],back:mode==='show'?'shun':g.page,beat:g.beat};
+   if(mode==='show')g.inquiry.beat=shunPlay(g).lines.length-1;
+   change('inquiry')
+ }
+ function leaveCase(){
+   const {back,beat}=g.inquiry;delete g.inquiry;change(back,{beat})
+ }
+ function casePage(){
+   const a=g.shun,b=g.inquiry,show=b.mode==='show',boy=a.who==='sheng';
+   const clips=southClips(g),ids=b.ids,match=southMatch(ids),q=southThreads[match];
+   const title=show?(boy?'给春生看哪一页？':'拿什么问掌柜？'):'把两页放到一起';
+   const hint=show?(boy?'“我爹那阵子腿脚不好。您问这个干吗？”':'“里头还要量布，我哪儿顾得上挨个儿出去点名？”'):'各挑一份材料。两处说法对不上，也可能只是问的两件事。';
+   const cards=clips.map(o=>mark('<small>'+o.source+'</small><b>'+o.title+'</b><span>'+o.line+'</span>',()=>{
+     b.ids=ids.includes(o.id)?ids.filter(i=>i!==o.id):[...ids,o.id].slice(show?-1:-2);
+     const scroll=game.querySelector('.sc-cards').scrollTop;
+     render();game.querySelector('.sc-cards').scrollTop=scroll;
+   },'sc-slip','data-clip="'+o.id+'" aria-pressed="'+ids.includes(o.id)+'"')).join('');
+   const picked=ids.map(id=>clips.find(c=>c.id===id).title).join('　与　');
+   let foot='';
+   if(show&&ids.length){
+      foot=mark('递给他看',decide('出示 · '+picked,()=>{a.evidence=ids[0];delete g.inquiry;atShop('southProof')}),'ix-red')
+   }else if(!show&&ids.length===2){
+     foot=q?q.slice(1).map((line,i)=>mark(line,decide('手记 · '+q[0],()=>{
+       (a.theory??={})[match]={i,line,picked};
+       thought(q[0],picked+'。'+line,'主观猜测');
+       if(i===1&&g.day<=2)issue().quiz=true;
+       leaveCase();toast('记在手记里了。换个想法也可以重记。')
+     }),'sc-guess')).join(''):'<p>这两件事还连不起来。换一页，或者留到下次再想。</p>'
+   }
+   return stage('采访手记','proof','<section class="ix-page sc-pad"><div class="sc-title"><h1>'+title+'</h1>'+mark('收起本子',leaveCase,'ix-link')+'</div><p>'+hint+'</p><div class="sc-cards">'+(cards||'<p>本子上还没记下能用的材料。先在门口看看吧。</p>')+'</div><div class="sc-foot"><b>'+(picked||'尚未选取')+'</b>'+(q?'<small>我暂且这样想</small>':'')+'<div>'+foot+'</div></div></section>','ix-table')
+ }
+ function columnPage(){
+   const f=issue(),a=southDraft(g),{headlines,voices}=southWriting(g);
+   const rows=(list,key,label)=>'<h3>'+label+'</h3>'+list.map(x=>mark(x.title||x.source,()=>{
+     f[key]=x.key;render()
+   },'sc-line','aria-pressed="'+(a[key]===x.key)+'" data-word="'+x.key+'"')).join('');
+   const hint=a.voice==='private'?'“说好不让人认出来。咱们这条街，一只手打算盘的有几个？”':a.voice==='xu'?'“老许答应你把这句登出来了？”':a.head==='hint'?'“两吊钱，是少了，还是该给没给？人家只看一行标题，容易往哪儿想？”':'“你自己念一遍。哪句是你瞧见的，哪句是听来的？”';
+   return stage('写稿桌','floor','<section class="ix-page sc-pad"><div class="sc-title"><h1>南街来稿</h1>'+mark('回稿架',()=>change('desk'),'ix-link')+'</div><div class="sc-write"><div>'+rows(headlines,'head','题目')+rows(voices,'voice','引文')+'<p>新问到的材料可以回馆再添。</p></div><div class="sc-paper"><small>京 報　　'+day(g.day)+'</small><h2>'+a.title+'</h2><p>'+a.body+'</p><hr><b>老校对</b><p>'+hint+'</p></div></div><div class="ix-controls">'+mark('翻开本子对照',()=>openCase('pair'),'ix-link')+mark('送去排版',decide('自拟稿 · '+a.title,()=>{
+     if(f.draft?.id!==12){delete f.board;f.side=[]}
+     f.draft=a;change('layout')
+   }),'ix-red')+'</div></section>','ix-table')
+ }
+ function advertPage(){
+   const f=issue();
+   return chain('排字房','desk',[
+    ['老陈','小王，把清样翻过来，看看背后压着什么。'],
+    ['王同学','一张半版的绸布广告。右下印了朵梅花。我认得，永顺柜上包袱皮用的就是它。'],
+    ['老陈','那边刚来电话。脚钱的事，叫咱们缓一天。他们东家下晌来，伙计们要当面讨个说法。'],
+    ['王同学','“要是不缓呢？”'],
+    ['老陈','这半版退钱。你要往下追，退就退。先想好，明儿你还得去见那几个人。']
+   ],null,()=>option('“钱是谁领的还得问。今天能核清的，今天发。”',decide('坚持刊出',()=>{f.adChoice='stand';change('call')}))+
+   option('“等他们先谈。把这篇换下来。”',decide('暂压稿件',()=>{
+     const b=workbench(f);b.slot=b.slots.indexOf(g.id);b.slots[b.slot]=-1;b.edits=[];f.adChoice='yield';change('layout')
+   }))+option('再看看清样。',()=>change('layout')))
+ }
+ function southLater(){
+   const f=g.final;
+   return chain('南街 · 后来','yard5',f.after.map(x=>['王同学',x]),()=>change('parting'),null,'去报馆门前见小孟')
+ }
  function atShop(node){
     g.shun.node=node;change('shun')
  }
  function apPage(){
-   const a=g.shun,n=a.node,s=shunPlay(g);
+   const a=g.shun,n=a.node,base=shunPlay(g),s=a.modern?southScene(g,base):base;
    return chain(s.place,s.pic,s.lines,null,()=>s.choices.map(([t,dest,update={}])=>{
      const apply=()=>{
        if(!a.visits.includes(n))a.visits.push(n);
@@ -156,6 +252,8 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
        if(n==='names')a.carrier='named';
        if(n==='freight'&&!a.carrier)a.carrier='known';
        Object.assign(a,update);
+       if(dest==='$proof'){a.node=a.who;return openCase('show')}
+       if(dest==='southWalk'){issue().spent+=2;if(issue().spent>=4)issue().booked=true}
        if(n==='rain')thought('后门 · 我对小顺说',t,'闲话');
        if(n==='settle'&&update.choice)thought('算账的那天',t,'我的选择');
        if(dest==='$back')return change(g.day<3?'field':'shopMap');
@@ -165,7 +263,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
        if(dest==='$finish'){
          const [title,body]=s.ending;
          g.final={title:'两吊钱　'+title,body,newTitle:title,arc:arcEndings[g.end][0],shun:true};
-         thought('小顺的下落',body,'后来');return change('shunEnd')
+         southEnd(g);thought('小顺的下落',g.final.body,'后来');for(const x of g.final.after||[])thought('散账以后',x,'后来');return change('shunEnd')
        }
        atShop(dest)
      };
@@ -181,9 +279,14 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  };
  function shopPins(){
    const a=g.shun;
-   return shopPoints[g.day].map(([id,name,x,y,human,depth=20,width=12])=>{
+   const points=shopPoints[g.day].slice();
+   if(a.modern&&g.day===2)points.push(['southStand','昨日的晚报',83,61,0,16,10]);
+   if(a.modern&&g.day===3&&!a.lie&&!a.hint)points.push(['southAgent','月白布衫的客人',84,53,1,22,10]);
+   return points.map(([id,name,x,y,human,depth=20,width=12])=>{
+     if(a.modern&&g.day===3&&a.delivery==='hand'&&id==='sheng'){id='southEmpty';name='留下的纸条';human=0}
      const done=a.visits.includes(id);
      return mark('<i>'+svg(done?'check':human?'chat-circle-dots':'magnifying-glass')+'</i><b>'+name+'</b>',()=>{
+       if(id==='southAgent'&&a.invited!=null)return toast(a.invited?'他坐在门外等小顺。':'人往东四去了。');
        if(id==='girl'&&a.letter)return toast(a.letter==='sealed'?'信在我的里袋，答应了亲手交给小顺。':'信已经托春生转交。');
        if(id==='four'&&a.father)return toast('马四靠在门边，安安静静等着儿子回来。');
        atShop(id)
@@ -205,7 +308,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    let names=current().spots.map(row=>row[0]);
    if(g.shun&&g.day===2){coords=[[21,33],[50,32],[39,58]];names[2]='红绳货签'}
    const pin=(n,x,y,fn,visited,extra=false)=>mark('<i>'+svg(visited?'check':(isObject(n)||n==='红绳货签')?'magnifying-glass':'chat-circle-dots')+'</i><b>'+n+'</b>',fn,'spot '+(g.shun&&['门边木箱','红绳货签'].includes(n)?'ap-object ':'')+(visited?'visited ':'')+(extra?'ix-guest':'')+(n==='缺角茶凳'?' tea-pin':''),'style="--px:'+x+'%;--py:'+y+'%"');
-   let pins=coords.map(([x,y],i)=>pin(names[i],x,y,()=>{g.spot=i;if(f.seen.includes(i)||isObject(current().spots[i][0]))change('look');else change('talk',{replies:[]})},f.seen.includes(i))).join('');
+   let pins=coords.map(([x,y],i)=>pin(names[i],x,y,()=>{if(g.shun?.window==='blame'&&g.day===1&&i===1)return toast('街坊提着篮子走远了。');g.spot=i;if(f.seen.includes(i)||isObject(current().spots[i][0]))change('look');else change('talk',{replies:[]})},f.seen.includes(i))).join('');
    const guest=g.day===1||g.meeting<0&&g.asking==null?r.person:'再访 · '+r.person;
    const extra=g.day===1?g.meeting!==-1:f.out;
    const tag=mark(cardImg(g.day===1?r.art:r.later)+'<span>'+svg(extra?'check':'chat-circle-dots')+guest+'</span>',()=>{
@@ -348,7 +451,10 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    }).join('');
    const peace=!open&&secondThought[n]?option(secondThought[n][0],decide('缓一缓再问',()=>{replies.push('peace');render()})):'';
    const last=replies.at(-1),ans=last==='peace'?secondThought[n][1]:pairs[last]?.[1]||t;
-   return talk(firstLeads[g.id].title,pic,n,ans,follow+peace+option('收好本子，回到街上',()=>change('field')),replies.length?'补记':'已记入线索本')
+   const south=g.shun?.modern&&g.day===1;
+   const compare=south&&southClips(g).length>=2?option('翻开本子，把两页放到一起。',()=>openCase('pair')):'';
+   const windowAsk=south&&i===0&&g.shun.theory?.road&&!g.shun.window?option('“借您柜台后头那块地方，站一会儿成吗？”',decide('和掌柜换个位置',()=>atShop('southFront')),'ix-newend'):'';
+   return talk(firstLeads[g.id].title,pic,n,ans,windowAsk+follow+peace+compare+option('收好本子，回到街上',()=>change('field')),replies.length?'补记':'已记入线索本')
  }
  function harmed(){return g.news===2||g.news===1&&g.meeting===0}
  function broken(){return (g.meeting===0||g.asking===0)&&harmed()||g.days[1].signed&&g.reply!==1}
@@ -386,11 +492,14 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    if(one&&g.objectTalk)drafts.push([...cityObjects[g.id].slice(-2),'出示物件后得到的说法']);
    if(g.lead.mode==='offer'&&!g.lead.published)drafts.push([...neighbour().copy,'获准登报 · '+neighbour().who]);
    if(g.shun)for(const ix of shunDrafts(g))drafts.push([...shunTags[ix],ix===2?'车行底联 · 文中有真名':'永顺 · 搭手钱']);
-   if(g.shun&&one)drafts.push(['永顺学徒卷款逃走，翻墙跌伤','昨南街永顺商行短钱二吊。据邻人称，亲见该店学徒携钱越墙，失足跌伤右臂。','故意捏造目击证词 · 抢销量','fabricated']);
+   if(g.shun&&one)drafts.push(['永顺学徒卷款逃走，翻墙跌伤','昨南街永顺商行短钱二吊。据邻人称，亲见该店学徒携钱越墙，失足跌伤右臂。','编一名目击者，赌一回销数','fabricated']);
    if(!one&&g.shun?.lie){
      available=true;
      drafts[1]=['本报更正：永顺并未失窃','昨报所载永顺失窃一事，全系记者杜撰。该店并未短钱，亦无邻人目睹学徒翻墙。谨向受累学徒及家人赔罪。记者 王同学','署名撤回失实报道','retract']
    }
+   if(g.shun?.hint&&!one)drafts.push(['两吊系搬货工钱','本报昨提两吊钱，系永顺另列的搭手脚价。账上并未失款，特此说明。','澄清昨日的题目','clarify']);
+   const modern=g.shun?.modern;
+   const custom=modern?mark('<b>自己写一篇</b><span>选题目，配引文</span>'+svg('arrow-right'),()=>change('column'),'sc-create')+mark('对照两页材料　'+southClips(g).length+' 件',()=>openCase('pair'),'ix-link sc-check'):'';
    const selection=drafts.map((a,i)=>!a||i===1&&!available?'':option('<small>'+a[2]+'</small><b>'+a[0]+'</b><span>'+a[1]+'</span>',decide('选稿 · '+a[0],()=>{
      const changed=f.draft?.id!==i;
      f.draft={id:i,title:a[0],body:a[1],kind:a[3]};
@@ -398,7 +507,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
      change('layout')
    }),'ix-draft'+(a[3]==='fabricated'?' ix-lie':''))).join('');
    const ask=!one&&g.shun?.lie?'编辑把昨天的报推过来。“我问过了，永顺没丢钱。这期怎么登，你想好。”':f.signed?'我说过，今天这句补正底下，得有我的名字。':one&&g.meeting===0?'答应过的话　'+r.opening[0][0].replace(/^.*?。(?=“)/,''):one?'哪一句能见报？今晚还有一栏空着。':harmed()?'昨天那张报还在街上传。今天要补一句吗？':'旧报放在左手边，先看看今天有了什么新话。';
-   return stage('回馆核稿','floor','<div class="ix-page"><h1>'+l.title+'</h1><p>'+ask+'</p><div class="ix-drafts">'+selection+'</div><div class="ix-controls">'+mark('回到现场',street,'ix-link')+(f.quiz?'<small>已复核</small>':mark('请老校对帮忙复核',()=>change('quiz'),'ix-link'))+'</div></div>','ix-table')
+   return stage('回馆核稿','floor','<div class="ix-page"><h1>'+l.title+'</h1><p>'+ask+'</p>'+(custom?'<div class="sc-tools">'+custom+'</div>':'')+'<div class="ix-drafts">'+selection+'</div><div class="ix-controls">'+mark('回到现场',street,'ix-link')+(f.quiz?'<small>已复核</small>':mark('请老校对帮忙复核',()=>change('quiz'),'ix-link'))+'</div></div>','ix-table')
  }
  // 将当天采访和校样交给原有版房。只把排版和销量写回五日存档。
  function workbench(f=issue()){
@@ -412,6 +521,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  function market(d,slots,a){
    const pos=slots.indexOf(g.id),f=g.days[d-1];
    if(!slots.some(id=>id>=0))return null;
+   if(g.shun?.modern){const effect=southHeat(g,d,slots,a);if(effect!==undefined)return effect}
    if(d===2&&g.shun?.lie){
      if(pos>=0&&a.kind==='retract')return {label:'署名更正，老订户续订',copies:42};
      return {label:'失实报道未更正，街坊退订',copies:-196}
@@ -428,7 +538,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    const copyById=paper(d).map((item,i)=>i===main?[a.title,a.body]:item.desk);
    const field=f.seen.length>0||f.out||f.job0||(a.id>=4&&!a.kind)||(d===1&&g.meeting>=0);
    const deep=f.quiz||f.verified||f.job0||(d===1&&(g.objectTalk||g.meeting>=0))||(a.id>=4&&!a.kind);
-   const run={...b,day:d,copyById,seen:f.seen,questions:deep?{checked:true}:{},tipLead:main,
+   const run={...b,day:d,copyById,south:g.shun?.modern,seen:f.seen,questions:deep?{checked:true}:{},tipLead:main,
      get market(){return market(d,this.slots,a)},
      plan:copyById.map((_,id)=>id!==main?1:a.id===3?0:field?2:1),
      refreshEdition(state){
@@ -450,6 +560,8 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  function sendProof(){
    if(!inEdition(fullySet))return toast('头条、短讯和边栏都得有稿。');
    preparePress();
+   const f=issue(),a=printDraft();
+   if(g.shun?.modern&&g.day===2&&f.adChoice!=='stand'&&(a.head==='alias'||a.head==='fare'||a.voice==='name'||shunTags.slice(1).some(x=>x[0]===a.title)))return change('advert');
    change('call')
  }
  function runPress(){
@@ -513,10 +625,23 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
      ['值班编辑',g.day===1?'小王，清样出来了。楼下等着开机，你再过一眼。':'楼下的电话，找你的。听筒搁桌上半天了，快去。'],
      g.day===1?['王同学',a.id===3?'这次把稿子压一压。':'“'+a.body+'”']:['听筒里',echo().phone],
      ['排字房',copy.map(([name,title])=>'<b>'+name+'</b>　'+esc(title)).join('<br>')+'<br>预计售出 '+est.sales+' 份。'],
-     a.kind==='fabricated'?['王同学','哪来的邻人？翻墙那两个字，还是我嫌“走了”不够扎眼，临时添上的。<br>楼下已经在问，这一期要不要多印几捆。']:g.day===1&&g.meeting===0&&a.id!==3?['王同学','排字工伸手来接清样。我想起白天答应过的话。<br>'+r.opening[0][0]]:['值班编辑',g.day===2&&g.shun?.lie&&a.kind!=='retract'?'小王，那孩子专程送来一张条子。今儿还不更正，明天人家拿什么去跟街坊解释？':a.id===3?'你那篇我先收在抽屉里了。空下来的地方，这几条正好填满。':'楼下催第三回了。还有字要动吗？']
-   ],null,()=>option(a.kind==='fabricated'?'就登这篇假消息，多印几捆。':'开机，照清样印',decide('付印 · '+a.title,()=>{
+     a.kind==='column'&&a.voice==='xu'?['王同学','那半袋豆子只有老许说过。他特意叫我别提。我把这个“许”字圈了两圈。']:a.kind==='fabricated'?['王同学','哪来的邻人？翻墙那两个字，还是我嫌“走了”不够扎眼，临时添上的。<br>楼下已经在问，这一期要不要多印几捆。']:g.day===1&&g.meeting===0&&a.id!==3?['王同学','排字工伸手来接清样。我想起白天答应过的话。<br>'+r.opening[0][0]]:['值班编辑',g.day===2&&g.shun?.lie&&a.kind!=='retract'?'小王，那孩子专程送来一张条子。今儿还不更正，明天人家拿什么去跟街坊解释？':a.id===3?'你那篇我先收在抽屉里了。空下来的地方，这几条正好填满。':'楼下催第三回了。还有字要动吗？']
+   ],null,()=>option(a.kind==='fabricated'?'“照这个排。叫楼下多印几捆。”':'开机，照清样印',decide('付印 · '+a.title,()=>{
      f.draft=a;
-     if(g.day===1){g.news=a.cut?0:a.kind==='fabricated'?2:a.id;if(g.shun)g.shun.lie=a.kind==='fabricated'}else g.reply=a.id;
+     if(g.day===1){
+       g.news=a.cut?0:a.kind==='fabricated'?2:a.voice==='private'?1:a.id;
+       if(g.shun){g.shun.lie=a.kind==='fabricated';g.shun.hint=a.head==='hint'}
+     }else{
+       g.reply=a.id;
+       if(g.shun){
+         const r=g.shun;
+         r.cleared=a.kind==='clarify';r.sourceBurned=a.voice==='xu';
+         r.correctionPos=(r.cleared||a.kind==='retract')?f.board.slots.indexOf(g.id):-1;
+         if(a.voice==='name')r.print=2;
+         if(f.adChoice==='stand'&&(a.head==='alias'||a.head==='fare'||a.voice==='name'||shunTags.slice(1).some(x=>x[0]===a.title)))r.pledge='stand';else if(f.adChoice==='yield'&&a.id===3)r.pledge='yield';
+         if(r.sourceBurned)thought('老许的车','我把他名字交给排字工的时候，还觉得只登一个姓，兴许没人认得。','失约')
+       }
+     }
      if(a.cut)thought('红笔划掉的字',galleyNotes[g.id][a.id===2?1:0][0],'校改');
      if(a.kind==='fabricated')thought('那位邻人','排字工问，要不要把邻人的姓添上。我说他不愿留名。其实压根儿没这个人。','私记');
      if(f.signed&&a.id!==1)thought('没登的补正','清样上找不到我的名字。我没能做到。','失约');
@@ -636,12 +761,12 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
      [['三月十六日　散工前',b.line],['十八日，我又说',g.advice],['小孟',[b.voice,l.later,l.trip][i]],['三月二十日',end]],()=>{
        g.final.delivery=end;
        g.final.words=g.advice;g.final.letter=g.letter;
-       if(!book.some(x=>x.body===g.final.body&&x.arc===g.final.arc&&x.delivery===end&&x.letter?.act===g.letter?.act)){book.push(g.final);set(key+'.book',book)}
+       if(!book.some(x=>x.body===g.final.body&&JSON.stringify(x.after)===JSON.stringify(g.final.after)&&x.arc===g.final.arc&&x.delivery===end&&x.letter?.act===g.letter?.act)){book.push(g.final);set(key+'.book',book)}
        thought('又遇见小孟',end,'五日回音');change('final')
      },null,'收笔')
  }
  function dawn(){
-   const r=root(),msg=g.shun?.lie?'小王先生，您说我翻墙。我们铺子后头是家浴堂。您来瞧瞧，翻过去可不就掉池子里了？钱一文没少。劳您明儿也登一回。　魏顺':g.days[0].draft.cut?galleyNotes[g.id][g.days[0].draft.id===2?1:0][3]:g.news===2?echo().rumor:harmed()?r.hurt:current().bridge;
+   const r=root(),msg=g.shun?.hint?'王先生，昨儿的两吊钱，街坊都说是我拿了。您问问柜上，到底丢没丢？　魏顺':g.shun?.lie?'小王先生，您说我翻墙。我们铺子后头是家浴堂。您来瞧瞧，翻过去可不就掉池子里了？钱一文没少。劳您明儿也登一回。　魏顺':g.days[0].draft.cut?galleyNotes[g.id][g.days[0].draft.id===2?1:0][3]:g.news===2?echo().rumor:harmed()?r.hurt:current().bridge;
    return chain('清晨来信',r.later,[['王同学','门房从窗缝里递进来一张折了四折的纸。“给你的。人刚走。”'],['纸上写着',msg],['老陈',['永顺那本叫人领走了？我家铺子也用蓝皮本子。他怎么就认得是自己的？','明儿我去道喜。老号叫我往东，新铺又叫我往西，到底上哪儿去？',g.shun?.lie?'我给永顺打过电话了。人家没丢钱。小王，昨天那个说亲眼看见的，你上哪儿找来的？':'货单上那个时辰，是车到门口，还是货进了屋？替我问问收货的人。','听说贴了五个校名。五家都派人来？信在哪儿，借我瞧瞧。','她肯签名了？签在哪一句底下？你把原信也带去。','老周嘴上说念不错。我把校样跟手记搁他跟前，你猜怎么着？念了三遍，三遍都不一样。'][g.id]]],null,()=>option('接着查《'+current().title+'》',()=>{
     fact('捎来的话',msg,'昨日回音',r.later);thought('再到'+r.site,msg,'回音');street()
    })+option('留在馆里看稿',()=>{fact('捎来的话',msg,'昨日回音');change('desk')}))
@@ -676,7 +801,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    }))).join(''))
  }
  function disposition(){
-   if(broken()||g.shun?.lie&&g.reply!==1)return 2;
+   if(broken()||g.shun?.lie&&g.reply!==1||g.shun?.hint&&!g.shun.cleared&&g.shun.delivery!=='hand')return 2;
    if(harmed())return g.reply===1&&g.moments.four==='private'?1:2;
    const earnedBack=g.moments.three==='stayed'&&g.days[1].verified&&g.reply===1;
    return (trusted()||earnedBack)&&g.moments.four==='private'?0:1
@@ -754,9 +879,13 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    case 'introduce':return talk(root().site,root().art,'王同学',calls[g.id].near,next(()=>{g.near=true;change('bargain')}));
    case 'listen':return listen();
    case 'dispatch':return dispatch();
+   case 'inquiry':return casePage();
+   case 'advert':return advertPage();
+   case 'column':return columnPage();
+   case 'southLater':return southLater();
    case 'shun':return apPage();
    case 'shopMap':return shopMap();
-   case 'shunEnd':return talk('永顺 · 后来','yard5',g.final.newTitle,g.final.body,next(()=>change('parting'),'去报馆门前见小孟'));
+   case 'shunEnd':return talk('永顺 · 后来','yard5',g.final.newTitle,g.final.body,next(()=>change(g.final.after?.length?'southLater':'parting'),g.final.after?.length?'再过些日子':'去报馆门前见小孟'));
    case 'field':return fieldPage();
    case 'bargain':return initial();
    case 'talk':return firstTalk();
@@ -831,6 +960,6 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
   let f=onCover?c==='enter'?g?resume:start:null:c==='escape'?settings:c==='n'?()=>journal(true):c==='j'?()=>journal(false):[' ','arrowright','enter'].includes(c)&&game.querySelector('.ix-next')?actions[0]:actions[Number(c)-1];
   if(f){e.preventDefault();execute(f)}
  },true);
- document.title='京报1926　见报之前　学徒受伤 · 两吊钱';
+ document.title='京报1926　见报之前　学徒受伤 · 两吊钱　南街追访版';
  render();
 })();

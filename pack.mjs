@@ -44,7 +44,7 @@ const license=['brush-license.txt','icons-license.txt'].map(f=>read('assets/'+f)
 const html=template
   .replace(/<link rel="preload"[\s\S]+?<\/head>/,()=>init+'\n</head>')
   .replace('</body>',()=>scripts+'\n</body>\n<!-- '+license+' -->');
-const filename='../京报1926-学徒受伤-两吊钱.html';
+const filename='../京报1926-两吊钱-南街追访版.html';
 writeFileSync(filename,html);
 console.log(filename, (Buffer.byteLength(html)/1048576).toFixed(1)+' MiB');
 
