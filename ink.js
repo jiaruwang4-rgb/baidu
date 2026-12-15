@@ -10,7 +10,12 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  const ord=['一','二','三','四','五','六'];
  const src=id=>{let path='assets/ledger-'+id+'.jpg';return window.offlineArt?.[path]||path};
  const cardImg=id=>'<img draggable="false" src="'+src(id)+'" alt="">';
- const art=id=>/^\d+-\d+$/.test(id)?'<span class="a-pic sheetArt">'+cardImg(id)+'</span>':arcImage(id);
+ const southPhoto=id=>{
+   const path='assets/'+id+'.jpg';
+   return '<img draggable="false" src="'+(window.offlineArt?.[path]||path)+'" alt="">'
+ };
+ const art=id=>/^south-[a-z]+$/.test(id)?'<span class="a-pic sheetArt sc-photo" data-still="'+id+'">'+southPhoto(id)+'</span>':
+    /^\d+-\d+$/.test(id)?'<span class="a-pic sheetArt">'+cardImg(id)+'</span>':arcImage(id);
  const mark=(label,f,cls='',more='')=>'<button type="button" class="'+cls+'" data-ink="'+(buttons.push(f)-1)+'" '+more+'>'+label+'</button>';
  const option=(label,fn,cls='',more='')=>{const index=actions.push(fn);return mark('<span>'+label+'</span>',fn,'ix-opt '+cls,more+' aria-keyshortcuts="'+index+'"')};
  const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{canSave=false}};
@@ -115,13 +120,18 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
     sheet('四月里的一封信','<div class="ix-letter"><small>京報館　王先生收</small><h3>'+heading+'</h3><p>'+letter+'</p><div>'+signature+'</div></div><h4>三月十七日 · '+title+'</h4><p>'+act+'</p>',true)
  }
  function album(){
-    const entries=book.slice().reverse().map(x=>'<article><div><small>'+x.arc+'</small><h3>'+x.title+'</h3><p>'+x.body+'</p>'+(x.after||[]).map(line=>'<p>'+esc(line)+'</p>').join('')+'<p>'+x.words+'</p><p>'+x.delivery+'</p>'+(x.letter?mark('拆阅来信 · '+x.letter.title,()=>postmark(x.letter),'ix-link'):'')+'</div></article>');
+    const entries=book.slice().reverse().map(x=>'<article><div>'+(x.shun?art(southEndPic(x)):'')+'<small>'+x.arc+'</small><h3>'+x.title+'</h3><p>'+x.body+'</p>'+(x.after||[]).map(line=>'<p>'+esc(line)+'</p>').join('')+'<p>'+x.words+'</p><p>'+x.delivery+'</p>'+(x.letter?mark('拆阅来信 · '+x.letter.title,()=>postmark(x.letter),'ix-link'):'')+'</div></article>');
     sheet('结局簿',entries.join('')||'<p>晚报出街后，故事会慢慢有回音。</p>',true)
  }
  function journal(clues=false){
    let body='<div class="ix-tabs">'+mark('手记',()=>journal(false),clues?'':'ix-on')+mark('线索本',()=>journal(true),clues?'ix-on':'')+'</div>';
    if(!clues&&g.id!=null){
      body+='<h3>正在追访　'+firstLeads[g.id].title+'</h3>'+editionsInJournal();
+     if(g.day>=2&&g.shun?.modern&&(g.shun.hint||g.shun.lie)){
+       body+='<details class="sc-scenes"><summary>昨日的晚报 · 街头剪影</summary><div>'+
+         [['tea','茶摊'],['teacher','学堂门口'],['crumple','永顺柜台'],['wall','街口墙边']].map(([id,title])=>
+           '<figure>'+southPhoto('south-'+id)+'<figcaption>'+title+'</figcaption></figure>').join('')+'</div></details>'
+     }
      if(g.page==='field'&&g.day===1&&!g.days[0].seen.length&&g.days[0].spent===1&&g.meeting<0&&g.asking==null&&!g.shun?.visits.length)body+=mark('改跟另一张稿签',()=>{g.notes=[];g.id=null;delete g.shun;g.near=false;delete g.asking;g.days[0]=dayState();change('dispatch')},'ix-link');
    }
    if(g.shun?.modern&&g.page!=='inquiry'&&g.page!=='parting'&&g.page!=='final'&&g.page!=='southLater'&&g.page!=='shunEnd'){
@@ -174,7 +184,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function arrival(){
    const c=calls[g.id];
-   return chain(c.at,c.art,g.day===1?c.start:[['王同学',c.return]],()=>{
+   return chain(c.at,g.shun?.modern&&g.day===2?southYard(g):c.art,g.day===1?c.start:[['王同学',c.return]],()=>{
      issue().arrived=true;change('field')
    },null,'四下看看')
  }
@@ -192,7 +202,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    const clips=southClips(g),ids=b.ids,match=southMatch(ids),q=southThreads[match];
    const title=show?(boy?'给春生看哪一页？':'拿什么问掌柜？'):'把两页放到一起';
    const hint=show?(boy?'“我爹那阵子腿脚不好。您问这个干吗？”':'“里头还要量布，我哪儿顾得上挨个儿出去点名？”'):'各挑一份材料。两处说法对不上，也可能只是问的两件事。';
-   const cards=clips.map(o=>mark('<small>'+o.source+'</small><b>'+o.title+'</b><span>'+o.line+'</span>',()=>{
+   const cards=clips.map(o=>mark((southEvidenceArt[o.id]?southPhoto('south-'+southEvidenceArt[o.id]):'')+'<small>'+o.source+'</small><b>'+o.title+'</b><span>'+o.line+'</span>',()=>{
      b.ids=ids.includes(o.id)?ids.filter(i=>i!==o.id):[...ids,o.id].slice(show?-1:-2);
      const scroll=game.querySelector('.sc-cards').scrollTop;
      render();game.querySelector('.sc-cards').scrollTop=scroll;
@@ -224,7 +234,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function advertPage(){
    const f=issue();
-   return chain('排字房','desk',[
+   return chain('排字房',g.beat?'south-advert':'desk',[
     ['老陈','小王，把清样翻过来，看看背后压着什么。'],
     ['王同学','一张半版的绸布广告。右下印了朵梅花。我认得，永顺柜上包袱皮用的就是它。'],
     ['老陈','那边刚来电话。脚钱的事，叫咱们缓一天。他们东家下晌来，伙计们要当面讨个说法。'],
@@ -244,10 +254,11 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function apPage(){
    const a=g.shun,n=a.node,base=shunPlay(g),s=a.modern?southScene(g,base):base;
+   if(a.modern)s.pic=southScenePic(g,s);
    return chain(s.place,s.pic,s.lines,null,()=>s.choices.map(([t,dest,update={}])=>{
      const apply=()=>{
        if(!a.visits.includes(n))a.visits.push(n);
-       if(s.record)fact(...s.record,s.pic);
+       if(s.record)fact(...s.record,a.modern?southRecordPic(n,s.pic):s.pic);
        if(n==='tab')a.tab=true;
        if(n==='names')a.carrier='named';
        if(n==='freight'&&!a.carrier)a.carrier='known';
@@ -263,6 +274,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
        if(dest==='$finish'){
          const [title,body]=s.ending;
          g.final={title:'两吊钱　'+title,body,newTitle:title,arc:arcEndings[g.end][0],shun:true};
+         if(a.modern)g.final.still=southFinalStill(g);
          southEnd(g);thought('小顺的下落',g.final.body,'后来');for(const x of g.final.after||[])thought('散账以后',x,'后来');return change('shunEnd')
        }
        atShop(dest)
@@ -281,9 +293,13 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    const a=g.shun;
    const points=shopPoints[g.day].slice();
    if(a.modern&&g.day===2)points.push(['southStand','昨日的晚报',83,61,0,16,10]);
-   if(a.modern&&g.day===3&&!a.lie&&!a.hint)points.push(['southAgent','月白布衫的客人',84,53,1,22,10]);
+   const yard=southYard(g);
+   if(yard==='yardAgent')points.push(['southAgent','月白布衫的客人',42.5,32,1]);
+   if(yard==='yardWaiting')points.push(['southAgent','等小顺的客人',31,43,1]);
    return points.map(([id,name,x,y,human,depth=20,width=12])=>{
-     if(a.modern&&g.day===3&&a.delivery==='hand'&&id==='sheng'){id='southEmpty';name='留下的纸条';human=0}
+     if(yard==='yardGone'&&id==='sheng'){
+       id='southEmpty';name='留下的纸条';human=0;x=20.5;y=49;depth=13;width=13
+     }
      const done=a.visits.includes(id);
      return mark('<i>'+svg(done?'check':human?'chat-circle-dots':'magnifying-glass')+'</i><b>'+name+'</b>',()=>{
        if(id==='southAgent'&&a.invited!=null)return toast(a.invited?'他坐在门外等小顺。':'人往东四去了。');
@@ -299,7 +315,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
       if(d===5)return atShop('settle');
       change('arc')
    });
-   return stage('永顺商行','','<div class="world"><div class="view yard yard'+d+'">'+shopPins()+'</div></div><div class="ix-fieldbar"><span class="ap-days">'+['','','','收市前','掌灯后','翌日清早'][d]+'<em>左右滑动</em></span>'+mark(label+svg('arrow-right'),leave,'ix-red')+'</div>','ix-field')
+   return stage('永顺商行','','<div class="world"><div class="view yard '+southYard(g)+'">'+shopPins()+'</div></div><div class="ix-fieldbar"><span class="ap-days">'+['','','','收市前','掌灯后','翌日清早'][d]+'<em>左右滑动</em></span>'+mark(label+svg('arrow-right'),leave,'ix-red')+'</div>','ix-field')
  }
 
  function fieldPage(){
@@ -319,7 +335,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
      change('bargain')
    },'ix-visitor');
    let extras=!f.booked?mark('再跑一趟'+svg('caret-right'),errands,'ix-plain'):'';
-   return stage(firstLeads[id].title,'','<div class="world"><div class="view '+sc+(g.shun?' yard yard'+g.day:'')+'">'+pins+(g.shun?shopPins():'')+'</div></div>'+trailButton()+'<div class="ix-visit">'+tag+'</div><div class="ix-fieldbar"><span>'+(f.spent===4?'日头快落了':'余下'+['','三','两','一'][f.spent]+'段工夫')+' <em>左右滑动</em></span><div>'+extras+mark('回馆写稿'+svg('arrow-right'),()=>change('desk'),'ix-red')+'</div></div>','ix-field')
+   return stage(firstLeads[id].title,'','<div class="world"><div class="view '+sc+(g.shun?' yard '+southYard(g):'')+'">'+pins+(g.shun?shopPins():'')+'</div></div>'+trailButton()+'<div class="ix-visit">'+tag+'</div><div class="ix-fieldbar"><span>'+(f.spent===4?'日头快落了':'余下'+['','三','两','一'][f.spent]+'段工夫')+' <em>左右滑动</em></span><div>'+extras+mark('回馆写稿'+svg('arrow-right'),()=>change('desk'),'ix-red')+'</div></div>','ix-field')
  }
  const neighbour=()=>neighbours[g.id];
  function trailButton(){
@@ -885,7 +901,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    case 'southLater':return southLater();
    case 'shun':return apPage();
    case 'shopMap':return shopMap();
-   case 'shunEnd':return talk('永顺 · 后来','yard5',g.final.newTitle,g.final.body,next(()=>change(g.final.after?.length?'southLater':'parting'),g.final.after?.length?'再过些日子':'去报馆门前见小孟'));
+   case 'shunEnd':return talk('永顺 · 后来',southEndPic(g.final),g.final.newTitle,g.final.body,next(()=>change(g.final.after?.length?'southLater':'parting'),g.final.after?.length?'再过些日子':'去报馆门前见小孟'));
    case 'field':return fieldPage();
    case 'bargain':return initial();
    case 'talk':return firstTalk();
@@ -922,7 +938,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    case 'echo3':case 'echo4':return talk(root().site,root().later,g.page==='echo4'?root().person:'王同学',g.replyText,next(()=>change(g.page==='echo3'?'lesson':['hold','offer','late'].includes(g.lead.mode)?'farewell':'arc'),'接着走'));
    case 'end':return ending();
    case 'coda':return coda();
-   case 'final':return talk('收笔',g.final.shun?'yard5':g.final.newTitle?neighbour().art:root().art,g.final.newTitle||root().title,g.final.body,(g.letter?option('拆阅四月来信',()=>postmark(g.letter),'ix-newend'):'')+option('故人后记',portraits)+option('回看行迹',timeline)+option('返回封面',()=>{onCover=true;render()}),g.final.arc);
+   case 'final':return talk('收笔',g.final.shun?southEndPic(g.final):g.final.newTitle?neighbour().art:root().art,g.final.newTitle||root().title,g.final.body,(g.letter?option('拆阅四月来信',()=>postmark(g.letter),'ix-newend'):'')+option('故人后记',portraits)+option('回看行迹',timeline)+option('返回封面',()=>{onCover=true;render()}),g.final.arc);
    }
  }
  let pan=0;

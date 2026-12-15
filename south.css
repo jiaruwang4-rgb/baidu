@@ -1,3 +1,33 @@
+/* 南街走访图与对白特写。地图与对话共用同一份背景，打包器同时替换两处的 URL。 */
+.yardGone,.pic-yardGone{--yard:url("assets/south-gone.jpg")}
+.yardAgent,.pic-yardAgent{--yard:url("assets/south-agent.jpg")}
+.yardWaiting,.pic-yardWaiting{--yard:url("assets/south-waiting.jpg")}
+.ix-field .view .spot[data-place=southAgent]:before{height:28cqh;width:9cqw}
+.ix-field .view .spot[data-place=book]{z-index:2}
+@media(max-width:1040px){
+ .ix-field .yardAgent [data-place=southAgent]{--py:22%!important}
+ .ix-field .yardAgent [data-place=southAgent]:before{height:36cqh}
+}
+.yardRumor,.pic-yardRumor{--yard:url("assets/south-rumor.jpg")}
+.yardDoubt,.pic-yardDoubt{--yard:url("assets/south-doubt.jpg")}
+.yardQuiet,.pic-yardQuiet{--yard:url("assets/south-quiet.jpg")}
+.sc-slip img{width:100%;height:clamp(3em,9vh,6em);object-fit:cover;object-position:50% 42%;margin:0 0 .35em}
+.sc-scenes{margin:.65em 0;border-block:1px solid #97724e66}
+.sc-scenes summary{cursor:pointer;padding:.65em .3em;color:#7f3021;font-weight:bold}
+.sc-scenes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em;padding:.35em 0 .9em}
+.sc-scenes figure{margin:0}
+.sc-scenes img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sc-scenes figcaption{font-size:.9em;text-align:center;color:#684528;letter-spacing:.14em;padding-top:.35em}
+.ix-speaking>.sc-photo img{object-position:50% 30%}
+.ix-speaking>[data-still=south-clerk] img{width:131%;max-width:none;object-position:39% 30%}
+.ix-doc article>div>.sc-photo{width:100%;aspect-ratio:2.35;margin-bottom:.7em}
+.ix-doc article>div>.sc-photo img{object-position:50% 32%}
+@media(orientation:portrait){
+ .ix-speaking>.sc-photo img{height:64%;object-position:50% 35%}
+ .ix-speaking>.sc-photo:after{background:linear-gradient(transparent 41%,#231912 64%)}
+ .ix-speaking>.sc-photo{background:#231912}
+ .sc-scenes>div{grid-template-columns:1fr}
+}
 /* 记者的两页本子 */
 .sc-path{margin:.6em 0 .2em .6em;border-left:1px solid #93684c}
 .sc-path section{position:relative;padding:0 .4em 1em 1.3em}
@@ -37,7 +67,7 @@
 .sc-paper{align-self:center;background:#faf1d99e;padding:1.65em;outline:1px solid #9b8465;outline-offset:-.4em;box-shadow:1px 3px 11px #38261532;transform:rotate(.45deg)}
 .sc-paper h2{font:1.47em/1.48 var(--title);padding-top:.35em;border-top:3px double #9c8267;margin:.35em 0}
 .sc-paper hr{border:none;border-top:1px dashed #ad8970;margin:1.5em 0 1em}
-.view.yard2 .spot[data-place=southStand]:after{content:"京 報";position:absolute;left:24%;top:110%;padding:.36em .48em 1.1em;background:repeating-linear-gradient(to right,#f3e3bb88 0 3px,#594a3744 3px 4px),#e2d0a8;color:#37291f;font:.95em var(--title);border-top:2px solid #907660;box-shadow:0 3px 6px #19141055;transform:rotate(-12deg)}
+.view.yard .spot[data-place=southStand]:after{content:"京 報";position:absolute;left:24%;top:110%;padding:.36em .48em 1.1em;background:repeating-linear-gradient(to right,#f3e3bb88 0 3px,#594a3744 3px 4px),#e2d0a8;color:#37291f;font:.95em var(--title);border-top:2px solid #907660;box-shadow:0 3px 6px #19141055;transform:rotate(-12deg)}
 @media(max-width:780px),(orientation:portrait){
  .ix-page.sc-pad{padding:1.2em 1em}
  .sc-title h1{font-size:1.36em}

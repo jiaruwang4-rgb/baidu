@@ -3314,6 +3314,36 @@ dialog.ix-wide{width:min(90vw,40em)}
 .ix-ticket:nth-child(3):after{content:"五日新篇";position:absolute;top:1em;right:1em;background:#892b20;color:#f8ebc7;line-height:1;padding:.48em .65em;font-size:.77em;letter-spacing:.12em;border:1px solid #ffd197}
 @media(max-width:560px){.ix-fieldbar .ap-days{font-size:.8em;letter-spacing:0}}
 
+/* 南街走访图与对白特写。地图与对话共用同一份背景，打包器同时替换两处的 URL。 */
+.yardGone,.pic-yardGone{--yard:url("assets/south-gone.jpg")}
+.yardAgent,.pic-yardAgent{--yard:url("assets/south-agent.jpg")}
+.yardWaiting,.pic-yardWaiting{--yard:url("assets/south-waiting.jpg")}
+.ix-field .view .spot[data-place=southAgent]:before{height:28cqh;width:9cqw}
+.ix-field .view .spot[data-place=book]{z-index:2}
+@media(max-width:1040px){
+ .ix-field .yardAgent [data-place=southAgent]{--py:22%!important}
+ .ix-field .yardAgent [data-place=southAgent]:before{height:36cqh}
+}
+.yardRumor,.pic-yardRumor{--yard:url("assets/south-rumor.jpg")}
+.yardDoubt,.pic-yardDoubt{--yard:url("assets/south-doubt.jpg")}
+.yardQuiet,.pic-yardQuiet{--yard:url("assets/south-quiet.jpg")}
+.sc-slip img{width:100%;height:clamp(3em,9vh,6em);object-fit:cover;object-position:50% 42%;margin:0 0 .35em}
+.sc-scenes{margin:.65em 0;border-block:1px solid #97724e66}
+.sc-scenes summary{cursor:pointer;padding:.65em .3em;color:#7f3021;font-weight:bold}
+.sc-scenes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em;padding:.35em 0 .9em}
+.sc-scenes figure{margin:0}
+.sc-scenes img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sc-scenes figcaption{font-size:.9em;text-align:center;color:#684528;letter-spacing:.14em;padding-top:.35em}
+.ix-speaking>.sc-photo img{object-position:50% 30%}
+.ix-speaking>[data-still=south-clerk] img{width:131%;max-width:none;object-position:39% 30%}
+.ix-doc article>div>.sc-photo{width:100%;aspect-ratio:2.35;margin-bottom:.7em}
+.ix-doc article>div>.sc-photo img{object-position:50% 32%}
+@media(orientation:portrait){
+ .ix-speaking>.sc-photo img{height:64%;object-position:50% 35%}
+ .ix-speaking>.sc-photo:after{background:linear-gradient(transparent 41%,#231912 64%)}
+ .ix-speaking>.sc-photo{background:#231912}
+ .sc-scenes>div{grid-template-columns:1fr}
+}
 /* 记者的两页本子 */
 .sc-path{margin:.6em 0 .2em .6em;border-left:1px solid #93684c}
 .sc-path section{position:relative;padding:0 .4em 1em 1.3em}
@@ -3353,7 +3383,7 @@ dialog.ix-wide{width:min(90vw,40em)}
 .sc-paper{align-self:center;background:#faf1d99e;padding:1.65em;outline:1px solid #9b8465;outline-offset:-.4em;box-shadow:1px 3px 11px #38261532;transform:rotate(.45deg)}
 .sc-paper h2{font:1.47em/1.48 var(--title);padding-top:.35em;border-top:3px double #9c8267;margin:.35em 0}
 .sc-paper hr{border:none;border-top:1px dashed #ad8970;margin:1.5em 0 1em}
-.view.yard2 .spot[data-place=southStand]:after{content:"京 報";position:absolute;left:24%;top:110%;padding:.36em .48em 1.1em;background:repeating-linear-gradient(to right,#f3e3bb88 0 3px,#594a3744 3px 4px),#e2d0a8;color:#37291f;font:.95em var(--title);border-top:2px solid #907660;box-shadow:0 3px 6px #19141055;transform:rotate(-12deg)}
+.view.yard .spot[data-place=southStand]:after{content:"京 報";position:absolute;left:24%;top:110%;padding:.36em .48em 1.1em;background:repeating-linear-gradient(to right,#f3e3bb88 0 3px,#594a3744 3px 4px),#e2d0a8;color:#37291f;font:.95em var(--title);border-top:2px solid #907660;box-shadow:0 3px 6px #19141055;transform:rotate(-12deg)}
 @media(max-width:780px),(orientation:portrait){
  .ix-page.sc-pad{padding:1.2em 1em}
  .sc-title h1{font-size:1.36em}
@@ -10099,6 +10129,91 @@ function southEnd(g){
 </script>
 <script>
 'use strict';
+// 画面只读取游戏状态。载入进度或回溯时，按当前日期、已刊稿和送报去向重新取景。
+function southYard(g){
+  const a=g.shun;
+  if(a?.modern){
+    if(g.day===2){
+      if(a.lie)return 'yardRumor';
+      if(a.hint)return 'yardDoubt';
+      if(g.news===3)return 'yardQuiet';
+    }
+    if(g.day===3){
+      if(a.delivery==='hand')return 'yardGone';
+      if(!a.lie&&!a.hint&&a.invited!==false)return a.invited?'yardWaiting':'yardAgent';
+    }
+  }
+  return 'yard'+g.day;
+}
+
+const southEndArt={
+  '连买了三天':'guarantee','门槛下的青砖':'brick','三回工，两页账':'accounts',
+  '背面还有地方':'reverse','该谁落款':'seal','报馆来的表哥':'smile',
+  '头一笔':'stool','一人一半':'ticket'
+};
+function southEndPic(f){
+  const id=f.still||southEndArt[f.newTitle];
+  return f.shun&&id?'south-'+id:'yard5';
+}
+function southFinalStill(g){
+  const a=g.shun;
+  // 同名收尾里，已离开商行的两人不会再坐在柜台后学账。
+  const trust=(g.relation!==2||a.letter==='sealed')&&(a.print!==2||a.apology);
+  if(!trust&&a.choice==='pay')return 'ledger';
+  if(!trust&&a.choice==='own'&&a.advice===2)return 'reverse';
+  return southEndArt[g.final.newTitle];
+}
+function southRecordPic(n,pic){
+  const id=({names:'slips',tool:'pad',coins:'envelopes',southQuiet:'ticket',girl:'letter',roll:'ledger'})[n];
+  return id?'south-'+id:pic;
+}
+
+const southInserts={
+  stub:'abacus',abacus:'abacus',tab:'slips',rain:'rain',practice:'rain',
+  southFront:'counter',southFinger:'counter',southListen:'counter',southBlame:'counter',
+  wheel:'driver',gauze:'driver',freight:'slips',names:'slips',southXu:'driver',
+  southPublic:'driver',southQuiet:'driver',southNo:'driver',
+  southStand:'vendor',southCard:'vendor',southWalk:'walk',southDoor:'clerk',
+  southDelivery:'vendor',southBundle:'vendor',southCourier:'vendor',southStay:'vendor',
+  book:'ledger',rub:'ledger',empty:'notch',keepLetter:'letter',southLeft:'letter',
+  sheng:'uneasy',signed:'uneasy',wage:'uneasy',lift:'notch',
+  tool:'pad',pad:'father',pay:'envelopes',coins:'envelopes',
+  four:'father',tell:'father',admit:'father',wait:'father',
+  boss:'owner',count:'owner',ledger:'owner',debt:'ledger',wish:'smile',
+  fall:'crates',southReceipt:'ticket'
+};
+const southEvidenceArt={
+  crate:'crates',rope:'crates',shop:'counter',hand:'counter',voice:'counter',
+  tab:'slips',red:'slips',fare:'slips',rest:'driver',book:'ledger',rub:'ledger',
+  notch:'notch',lift:'notch',pad:'pad',pay:'envelopes',count:'owner',
+  signed:'uneasy',wage:'uneasy',eight:'abacus'
+};
+function southScenePic(g,scene){
+  const a=g.shun,n=a.node,b=g.beat;
+  const still=id=>'south-'+id;
+  // 离开后，第三日的账本、空车、女学生及纸条都不能再露出春生。
+  const wide=scene.pic==='yard'+g.day?southYard(g):scene.pic;
+  if(n==='girl'&&b===1||n==='giveLetter'&&b===1)return still('letter');
+  if(n==='southQuiet'&&b===2)return still('ticket');
+  if(n==='names'&&b!==1||n==='freight'&&b!==0)return still('driver');
+  if(n==='tool'&&b===1||n==='coins'&&!b)return still('father');
+  if(n==='roll'&&b===1)return still('ledger');
+  if(n==='southProof'&&b===0&&southEvidenceArt[a.evidence])return still(southEvidenceArt[a.evidence]);
+  if(['southPause','southProof','southSnap'].includes(n)){
+    return still(a.who==='sheng'?(n==='southSnap'?'angry':'uneasy'):'owner');
+  }
+  if(n==='settle'&&a.lie&&g.reply!==1&&b>=1)return still(b===1||b===4?'guarantee':'hurt');
+  if(n==='reckon'){
+    if(a.choice==='silent')return still(b===1||b===3?'hurt':'guarantee');
+    if(a.choice==='witness'&&b===3)return still('brick');
+    if(a.choice==='trade'&&b>=2)return still('smile');
+  }
+  return southInserts[n]?still(southInserts[n]):wide;
+}
+
+</script>
+<script>
+'use strict';
 // 六条主线独立存档。沿用两期记者采访底稿、十二组物证和寻人篇原有的分支函数。
 if(!location.search.includes('classic')&&!scenePreview)(()=>{
  const key='jingbao.six.shun.press2', old=arcLoad(key,null);
@@ -10110,7 +10225,12 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  const ord=['一','二','三','四','五','六'];
  const src=id=>{let path='assets/ledger-'+id+'.jpg';return window.offlineArt?.[path]||path};
  const cardImg=id=>'<img draggable="false" src="'+src(id)+'" alt="">';
- const art=id=>/^\d+-\d+$/.test(id)?'<span class="a-pic sheetArt">'+cardImg(id)+'</span>':arcImage(id);
+ const southPhoto=id=>{
+   const path='assets/'+id+'.jpg';
+   return '<img draggable="false" src="'+(window.offlineArt?.[path]||path)+'" alt="">'
+ };
+ const art=id=>/^south-[a-z]+$/.test(id)?'<span class="a-pic sheetArt sc-photo" data-still="'+id+'">'+southPhoto(id)+'</span>':
+    /^\d+-\d+$/.test(id)?'<span class="a-pic sheetArt">'+cardImg(id)+'</span>':arcImage(id);
  const mark=(label,f,cls='',more='')=>'<button type="button" class="'+cls+'" data-ink="'+(buttons.push(f)-1)+'" '+more+'>'+label+'</button>';
  const option=(label,fn,cls='',more='')=>{const index=actions.push(fn);return mark('<span>'+label+'</span>',fn,'ix-opt '+cls,more+' aria-keyshortcuts="'+index+'"')};
  const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{canSave=false}};
@@ -10215,13 +10335,18 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
     sheet('四月里的一封信','<div class="ix-letter"><small>京報館　王先生收</small><h3>'+heading+'</h3><p>'+letter+'</p><div>'+signature+'</div></div><h4>三月十七日 · '+title+'</h4><p>'+act+'</p>',true)
  }
  function album(){
-    const entries=book.slice().reverse().map(x=>'<article><div><small>'+x.arc+'</small><h3>'+x.title+'</h3><p>'+x.body+'</p>'+(x.after||[]).map(line=>'<p>'+esc(line)+'</p>').join('')+'<p>'+x.words+'</p><p>'+x.delivery+'</p>'+(x.letter?mark('拆阅来信 · '+x.letter.title,()=>postmark(x.letter),'ix-link'):'')+'</div></article>');
+    const entries=book.slice().reverse().map(x=>'<article><div>'+(x.shun?art(southEndPic(x)):'')+'<small>'+x.arc+'</small><h3>'+x.title+'</h3><p>'+x.body+'</p>'+(x.after||[]).map(line=>'<p>'+esc(line)+'</p>').join('')+'<p>'+x.words+'</p><p>'+x.delivery+'</p>'+(x.letter?mark('拆阅来信 · '+x.letter.title,()=>postmark(x.letter),'ix-link'):'')+'</div></article>');
     sheet('结局簿',entries.join('')||'<p>晚报出街后，故事会慢慢有回音。</p>',true)
  }
  function journal(clues=false){
    let body='<div class="ix-tabs">'+mark('手记',()=>journal(false),clues?'':'ix-on')+mark('线索本',()=>journal(true),clues?'ix-on':'')+'</div>';
    if(!clues&&g.id!=null){
      body+='<h3>正在追访　'+firstLeads[g.id].title+'</h3>'+editionsInJournal();
+     if(g.day>=2&&g.shun?.modern&&(g.shun.hint||g.shun.lie)){
+       body+='<details class="sc-scenes"><summary>昨日的晚报 · 街头剪影</summary><div>'+
+         [['tea','茶摊'],['teacher','学堂门口'],['crumple','永顺柜台'],['wall','街口墙边']].map(([id,title])=>
+           '<figure>'+southPhoto('south-'+id)+'<figcaption>'+title+'</figcaption></figure>').join('')+'</div></details>'
+     }
      if(g.page==='field'&&g.day===1&&!g.days[0].seen.length&&g.days[0].spent===1&&g.meeting<0&&g.asking==null&&!g.shun?.visits.length)body+=mark('改跟另一张稿签',()=>{g.notes=[];g.id=null;delete g.shun;g.near=false;delete g.asking;g.days[0]=dayState();change('dispatch')},'ix-link');
    }
    if(g.shun?.modern&&g.page!=='inquiry'&&g.page!=='parting'&&g.page!=='final'&&g.page!=='southLater'&&g.page!=='shunEnd'){
@@ -10274,7 +10399,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function arrival(){
    const c=calls[g.id];
-   return chain(c.at,c.art,g.day===1?c.start:[['王同学',c.return]],()=>{
+   return chain(c.at,g.shun?.modern&&g.day===2?southYard(g):c.art,g.day===1?c.start:[['王同学',c.return]],()=>{
      issue().arrived=true;change('field')
    },null,'四下看看')
  }
@@ -10292,7 +10417,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    const clips=southClips(g),ids=b.ids,match=southMatch(ids),q=southThreads[match];
    const title=show?(boy?'给春生看哪一页？':'拿什么问掌柜？'):'把两页放到一起';
    const hint=show?(boy?'“我爹那阵子腿脚不好。您问这个干吗？”':'“里头还要量布，我哪儿顾得上挨个儿出去点名？”'):'各挑一份材料。两处说法对不上，也可能只是问的两件事。';
-   const cards=clips.map(o=>mark('<small>'+o.source+'</small><b>'+o.title+'</b><span>'+o.line+'</span>',()=>{
+   const cards=clips.map(o=>mark((southEvidenceArt[o.id]?southPhoto('south-'+southEvidenceArt[o.id]):'')+'<small>'+o.source+'</small><b>'+o.title+'</b><span>'+o.line+'</span>',()=>{
      b.ids=ids.includes(o.id)?ids.filter(i=>i!==o.id):[...ids,o.id].slice(show?-1:-2);
      const scroll=game.querySelector('.sc-cards').scrollTop;
      render();game.querySelector('.sc-cards').scrollTop=scroll;
@@ -10324,7 +10449,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function advertPage(){
    const f=issue();
-   return chain('排字房','desk',[
+   return chain('排字房',g.beat?'south-advert':'desk',[
     ['老陈','小王，把清样翻过来，看看背后压着什么。'],
     ['王同学','一张半版的绸布广告。右下印了朵梅花。我认得，永顺柜上包袱皮用的就是它。'],
     ['老陈','那边刚来电话。脚钱的事，叫咱们缓一天。他们东家下晌来，伙计们要当面讨个说法。'],
@@ -10344,10 +10469,11 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
  }
  function apPage(){
    const a=g.shun,n=a.node,base=shunPlay(g),s=a.modern?southScene(g,base):base;
+   if(a.modern)s.pic=southScenePic(g,s);
    return chain(s.place,s.pic,s.lines,null,()=>s.choices.map(([t,dest,update={}])=>{
      const apply=()=>{
        if(!a.visits.includes(n))a.visits.push(n);
-       if(s.record)fact(...s.record,s.pic);
+       if(s.record)fact(...s.record,a.modern?southRecordPic(n,s.pic):s.pic);
        if(n==='tab')a.tab=true;
        if(n==='names')a.carrier='named';
        if(n==='freight'&&!a.carrier)a.carrier='known';
@@ -10363,6 +10489,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
        if(dest==='$finish'){
          const [title,body]=s.ending;
          g.final={title:'两吊钱　'+title,body,newTitle:title,arc:arcEndings[g.end][0],shun:true};
+         if(a.modern)g.final.still=southFinalStill(g);
          southEnd(g);thought('小顺的下落',g.final.body,'后来');for(const x of g.final.after||[])thought('散账以后',x,'后来');return change('shunEnd')
        }
        atShop(dest)
@@ -10381,9 +10508,13 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    const a=g.shun;
    const points=shopPoints[g.day].slice();
    if(a.modern&&g.day===2)points.push(['southStand','昨日的晚报',83,61,0,16,10]);
-   if(a.modern&&g.day===3&&!a.lie&&!a.hint)points.push(['southAgent','月白布衫的客人',84,53,1,22,10]);
+   const yard=southYard(g);
+   if(yard==='yardAgent')points.push(['southAgent','月白布衫的客人',42.5,32,1]);
+   if(yard==='yardWaiting')points.push(['southAgent','等小顺的客人',31,43,1]);
    return points.map(([id,name,x,y,human,depth=20,width=12])=>{
-     if(a.modern&&g.day===3&&a.delivery==='hand'&&id==='sheng'){id='southEmpty';name='留下的纸条';human=0}
+     if(yard==='yardGone'&&id==='sheng'){
+       id='southEmpty';name='留下的纸条';human=0;x=20.5;y=49;depth=13;width=13
+     }
      const done=a.visits.includes(id);
      return mark('<i>'+svg(done?'check':human?'chat-circle-dots':'magnifying-glass')+'</i><b>'+name+'</b>',()=>{
        if(id==='southAgent'&&a.invited!=null)return toast(a.invited?'他坐在门外等小顺。':'人往东四去了。');
@@ -10399,7 +10530,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
       if(d===5)return atShop('settle');
       change('arc')
    });
-   return stage('永顺商行','','<div class="world"><div class="view yard yard'+d+'">'+shopPins()+'</div></div><div class="ix-fieldbar"><span class="ap-days">'+['','','','收市前','掌灯后','翌日清早'][d]+'<em>左右滑动</em></span>'+mark(label+svg('arrow-right'),leave,'ix-red')+'</div>','ix-field')
+   return stage('永顺商行','','<div class="world"><div class="view yard '+southYard(g)+'">'+shopPins()+'</div></div><div class="ix-fieldbar"><span class="ap-days">'+['','','','收市前','掌灯后','翌日清早'][d]+'<em>左右滑动</em></span>'+mark(label+svg('arrow-right'),leave,'ix-red')+'</div>','ix-field')
  }
 
  function fieldPage(){
@@ -10419,7 +10550,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
      change('bargain')
    },'ix-visitor');
    let extras=!f.booked?mark('再跑一趟'+svg('caret-right'),errands,'ix-plain'):'';
-   return stage(firstLeads[id].title,'','<div class="world"><div class="view '+sc+(g.shun?' yard yard'+g.day:'')+'">'+pins+(g.shun?shopPins():'')+'</div></div>'+trailButton()+'<div class="ix-visit">'+tag+'</div><div class="ix-fieldbar"><span>'+(f.spent===4?'日头快落了':'余下'+['','三','两','一'][f.spent]+'段工夫')+' <em>左右滑动</em></span><div>'+extras+mark('回馆写稿'+svg('arrow-right'),()=>change('desk'),'ix-red')+'</div></div>','ix-field')
+   return stage(firstLeads[id].title,'','<div class="world"><div class="view '+sc+(g.shun?' yard '+southYard(g):'')+'">'+pins+(g.shun?shopPins():'')+'</div></div>'+trailButton()+'<div class="ix-visit">'+tag+'</div><div class="ix-fieldbar"><span>'+(f.spent===4?'日头快落了':'余下'+['','三','两','一'][f.spent]+'段工夫')+' <em>左右滑动</em></span><div>'+extras+mark('回馆写稿'+svg('arrow-right'),()=>change('desk'),'ix-red')+'</div></div>','ix-field')
  }
  const neighbour=()=>neighbours[g.id];
  function trailButton(){
@@ -10985,7 +11116,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    case 'southLater':return southLater();
    case 'shun':return apPage();
    case 'shopMap':return shopMap();
-   case 'shunEnd':return talk('永顺 · 后来','yard5',g.final.newTitle,g.final.body,next(()=>change(g.final.after?.length?'southLater':'parting'),g.final.after?.length?'再过些日子':'去报馆门前见小孟'));
+   case 'shunEnd':return talk('永顺 · 后来',southEndPic(g.final),g.final.newTitle,g.final.body,next(()=>change(g.final.after?.length?'southLater':'parting'),g.final.after?.length?'再过些日子':'去报馆门前见小孟'));
    case 'field':return fieldPage();
    case 'bargain':return initial();
    case 'talk':return firstTalk();
@@ -11022,7 +11153,7 @@ if(!location.search.includes('classic')&&!scenePreview)(()=>{
    case 'echo3':case 'echo4':return talk(root().site,root().later,g.page==='echo4'?root().person:'王同学',g.replyText,next(()=>change(g.page==='echo3'?'lesson':['hold','offer','late'].includes(g.lead.mode)?'farewell':'arc'),'接着走'));
    case 'end':return ending();
    case 'coda':return coda();
-   case 'final':return talk('收笔',g.final.shun?'yard5':g.final.newTitle?neighbour().art:root().art,g.final.newTitle||root().title,g.final.body,(g.letter?option('拆阅四月来信',()=>postmark(g.letter),'ix-newend'):'')+option('故人后记',portraits)+option('回看行迹',timeline)+option('返回封面',()=>{onCover=true;render()}),g.final.arc);
+   case 'final':return talk('收笔',g.final.shun?southEndPic(g.final):g.final.newTitle?neighbour().art:root().art,g.final.newTitle||root().title,g.final.body,(g.letter?option('拆阅四月来信',()=>postmark(g.letter),'ix-newend'):'')+option('故人后记',portraits)+option('回看行迹',timeline)+option('返回封面',()=>{onCover=true;render()}),g.final.arc);
    }
  }
  let pan=0;
